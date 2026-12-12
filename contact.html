@@ -358,64 +358,8 @@
   <script src="js/plugins/swup.min.js"></script>
   <!-- main js -->
   <script src="js/main.js"></script>
-  <div id="waifu-v18-container" style="position: fixed !important; left: 20px !important; bottom: 20px !important; z-index: 2147483647 !important; pointer-events: auto !important;">
-    <div style="display: flex !important; flex-direction: column-reverse !important; gap: 15px !important;">
-        <span id="v18-x" onclick="v18Toggle()" style="cursor: pointer !important; font-size: 30px !important; color: #ff5f6d !important; text-shadow: 0 0 8px rgba(0,0,0,0.3) !important; user-select: none !important; font-weight: bold !important; display: block !important;">x</span>
-        <span id="v18-s" onclick="v18Ganti()" style="cursor: pointer !important; font-size: 28px !important; color: #ffc107 !important; text-shadow: 0 0 8px rgba(0,0,0,0.3) !important; user-select: none !important; display: block !important;">></span>
-    </div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
-<script>
-    const models = ["shizuku", "miku", "koharu", "chitose", "tsumiki"];
-    let n = parseInt(localStorage.getItem("v18Idx")) || 0;
-
-    // Fungsi Inisialisasi yang dipaksa
-    function initWaifu() {
-        if (typeof L2Dwidget === 'undefined') {
-            console.error("Library Live2D tidak terbaca!");
-            return;
-        }
-
-        L2Dwidget.init({
-            "model": { "jsonPath": `https://unpkg.com/live2d-widget-model-${models[n]}@1.0.5/assets/${models[n]}.model.json` },
-            "display": { "position": "left", "width": 200, "height": 300, "hOffset": 12, "vOffset": -10 },
-            "mobile": { "show": true, "scale": 1 },
-            "react": { "opacity": 1 }
-        });
-    }
-
-    // Fungsi Ganti (Refresh)
-    function v18Ganti() {
-        n = (n + 1) % models.length;
-        localStorage.setItem("v18Idx", n);
-        window.location.reload();
-    }
-
-    // Fungsi Tombol X (Sembunyi/Muncul)
-    function v18Toggle() {
-        const widget = document.getElementById('live2d-widget') || document.getElementById('live2d-widget-container');
-        const btnX = document.getElementById('v18-x');
-        const btnS = document.getElementById('v18-s');
-
-        if (widget && widget.style.display !== 'none') {
-            widget.style.display = 'none';
-            btnX.innerHTML = '＋';
-            btnX.style.color = '#11998e';
-            btnS.style.display = 'none';
-        } else if (widget) {
-            widget.style.display = 'block';
-            btnX.innerHTML = 'x';
-            btnX.style.color = '#ff5f6d';
-            btnS.style.display = 'block';
-        } else {
-            // Jika widget belum ada di DOM, coba inisialisasi ulang
-            initWaifu();
-        }
-    }
-
-    // Eksekusi langsung tanpa menunggu window.load yang mungkin terhambat script lain
-    setTimeout(initWaifu, 1000);
-</script>
+  <script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
+<script src="js/kalpolo-live2d.js"></script>
 <script src="js/kalpolo-chat-v2.js"></script>
 <script src="js/kalpolo-site-settings-v3.js"></script>
 </body>

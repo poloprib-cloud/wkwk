@@ -373,6 +373,16 @@
           <div><label for="feFacebookUrl">Facebook URL</label><input id="feFacebookUrl" type="url"></div>
           <div><label for="feYoutubeUrl">YouTube URL</label><input id="feYoutubeUrl" type="url"></div>
         </div>
+        
+        <h3 style="margin:24px 0 4px">Live2D</h3>
+        <p class="sub">Atur ukuran karakter Live2D di pojok website. Di HP pakai ukuran mobile biar nggak makan setengah layar. Tinggi menyesuaikan otomatis.</p>
+        <div class="switch-row"><input id="feLive2dEnabled" type="checkbox" checked><label for="feLive2dEnabled" style="margin:0">Live2D aktif</label></div>
+        <div class="row2">
+          <div><label for="feLive2dWidth">Lebar desktop (px)</label><input id="feLive2dWidth" type="range" min="100" max="320" step="10" value="180"><div class="sub" id="feLive2dWidthVal">180 px</div></div>
+          <div><label for="feLive2dMobileWidth">Lebar HP (px)</label><input id="feLive2dMobileWidth" type="range" min="70" max="220" step="5" value="110"><div class="sub" id="feLive2dMobileWidthVal">110 px</div></div>
+        </div>
+        <label for="feLive2dPosition">Posisi Live2D</label>
+        <select id="feLive2dPosition"><option value="left">Kiri bawah</option><option value="right">Kanan bawah</option></select>
         <button id="saveFrontendBtn" class="btn block" type="button">Simpan &amp; Terapkan ke Frontend</button>
         <div id="frontendStatus" role="status" aria-live="polite"></div>
       </div>
@@ -841,6 +851,11 @@
     $("feGithubUrl").value=frontendSettings.github_url||"";
     $("feFacebookUrl").value=frontendSettings.facebook_url||"";
     $("feYoutubeUrl").value=frontendSettings.youtube_url||"";
+    $("feLive2dEnabled").checked=frontendSettings.live2d_enabled!==false;
+    $("feLive2dWidth").value=frontendSettings.live2d_width||180;
+    $("feLive2dMobileWidth").value=frontendSettings.live2d_mobile_width||110;
+    $("feLive2dPosition").value=frontendSettings.live2d_position||"left";
+    syncLive2dLabels();
   }
   function renderTemplates(){
     const list=chatSettings.templates||[];
@@ -901,11 +916,22 @@
       contact_email:$("feEmail").value.trim(),
       instagram_label:$("feInstagramLabel").value.trim(),instagram_url:$("feInstagramUrl").value.trim(),
       github_label:$("feGithubLabel").value.trim(),github_url:$("feGithubUrl").value.trim(),
-      facebook_url:$("feFacebookUrl").value.trim(),youtube_url:$("feYoutubeUrl").value.trim()
+      facebook_url:$("feFacebookUrl").value.trim(),youtube_url:$("feYoutubeUrl").value.trim(),
+      live2d_enabled:$("feLive2dEnabled").checked,
+      live2d_width:parseInt($("feLive2dWidth").value,10)||180,
+      live2d_mobile_width:parseInt($("feLive2dMobileWidth").value,10)||110,
+      live2d_position:$("feLive2dPosition").value
     };
     await saveSetting("frontend_settings",frontendSettings,"frontendStatus","Frontend diperbarui. Refresh website buat lihat hasilnya.");
   });
 
+
+  function syncLive2dLabels(){
+    $("feLive2dWidthVal").textContent=$("feLive2dWidth").value+" px";
+    $("feLive2dMobileWidthVal").textContent=$("feLive2dMobileWidth").value+" px";
+  }
+  $("feLive2dWidth").addEventListener("input",syncLive2dLabels);
+  $("feLive2dMobileWidth").addEventListener("input",syncLive2dLabels);
   async function refreshAuth(){
     const {data}=await client.auth.getSession();
     const user=data&&data.session?data.session.user:null;
