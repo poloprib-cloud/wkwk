@@ -83,6 +83,17 @@
   .chat-reply{display:flex;gap:8px;margin-top:14px}
   .chat-reply textarea{flex:1;min-height:48px}
   @media(max-width:820px){.chat-layout{grid-template-columns:1fr}}
+
+  .sidebar{background:linear-gradient(180deg,#23232f,#1b1b24)}
+  .nav-group{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#77778a;margin:16px 6px 4px}
+  .nav button{display:flex;align-items:center;gap:10px}
+  .nav button .ico{width:22px;text-align:center;color:var(--accent)}
+  .template-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .template-item textarea{min-height:70px}
+  .quick-templates{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .quick-templates button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 12px;font-size:13px}
+  .switch-row{display:flex;align-items:center;gap:10px;margin:12px 0}
+  .switch-row input{width:auto}
 </style>
 </head>
 <body>
@@ -107,10 +118,17 @@
     <div class="brand">Kalpolo <span>Admin</span></div>
     <div class="who" id="whoami"></div>
     <nav class="nav">
-      <button type="button" data-view="overview" class="active">Dashboard</button>
-      <button type="button" data-view="items">Semua Konten</button>
-      <button type="button" data-view="upload">Upload Baru</button>
-      <button type="button" data-view="chat">Chat CS <span id="chatBadge"></span></button>
+      <div class="nav-group">Panel Admin</div>
+      <button type="button" data-view="overview" class="active"><span class="ico">▦</span>Dashboard</button>
+      <div class="nav-group">Konten Frontend</div>
+      <button type="button" data-view="items"><span class="ico">▤</span>Semua Konten</button>
+      <button type="button" data-view="upload"><span class="ico">＋</span>Upload Baru</button>
+      <button type="button" data-view="frontend"><span class="ico">✎</span>Edit Frontend</button>
+      <div class="nav-group">Customer Service</div>
+      <button type="button" data-view="chat"><span class="ico">💬</span>Chat CS <span id="chatBadge"></span></button>
+      <button type="button" data-view="templates"><span class="ico">⚡</span>Pesan Otomatis &amp; Template</button>
+      <div class="nav-group">Website</div>
+      <button type="button" onclick="window.open('home.html','_blank')"><span class="ico">↗</span>Lihat Website</button>
     </nav>
     <div class="side-foot">
       <a class="btn ghost small" href="g-r.html" target="_blank" rel="noopener">Lihat Website</a>
@@ -231,12 +249,66 @@
         <div class="card">
           <b id="chatThreadTitle">Pilih percakapan</b>
           <div id="chatThread" class="chat-thread"><p class="sub">Klik percakapan di daftar buat lihat isi chat dan balas.</p></div>
+          <div id="quickTemplates" class="quick-templates"></div>
           <div class="chat-reply">
             <textarea id="chatReply" placeholder="Tulis balasan sebagai admin..." maxlength="2000"></textarea>
             <button id="chatSendBtn" class="btn" type="button">Kirim</button>
           </div>
           <div id="chatStatus" role="status" aria-live="polite"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- TEMPLATE & OTOMATIS -->
+    <section id="view-templates" class="hidden">
+      <h2>Pesan Otomatis &amp; Template</h2>
+      <p class="sub">Atur sapaan awal, balasan otomatis pas orang pertama kali chat, dan template balasan cepat. Semua bisa lu edit sendiri, langsung kepakai tanpa ubah kode.</p>
+      <div class="card">
+        <label for="setGreeting">Sapaan awal di widget chat</label>
+        <textarea id="setGreeting"></textarea>
+        <div class="switch-row"><input id="setAutoEnabled" type="checkbox"><label for="setAutoEnabled" style="margin:0">Balasan otomatis aktif pas chat pertama masuk</label></div>
+        <label for="setAutoReply">Isi balasan otomatis</label>
+        <textarea id="setAutoReply" style="min-height:100px"></textarea>
+        <button id="saveChatSettingsBtn" class="btn" type="button">Simpan Pengaturan Chat</button>
+        <div id="chatSettingsStatus" role="status" aria-live="polite"></div>
+      </div>
+      <h3 style="margin:22px 0 12px">Template Balasan Cepat</h3>
+      <div id="templateList"></div>
+      <button id="addTemplateBtn" class="btn ghost" type="button">+ Tambah Template</button>
+      <button id="saveTemplatesBtn" class="btn" type="button">Simpan Semua Template</button>
+      <div id="templateStatus" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- EDIT FRONTEND -->
+    <section id="view-frontend" class="hidden">
+      <h2>Edit Frontend</h2>
+      <p class="sub">Ubah tampilan halaman depan dari dashboard. Simpan, refresh website, langsung berubah.</p>
+      <div class="card">
+        <div class="row2">
+          <div><label for="feSiteName">Nama di sidebar</label><input id="feSiteName" type="text"></div>
+          <div><label for="feSiteLabel">Label di bawah nama</label><input id="feSiteLabel" type="text"></div>
+        </div>
+        <label for="feBannerTitle">Judul banner home</label><input id="feBannerTitle" type="text">
+        <label for="feQuoteWords">Kata berjalan di home (pisah koma)</label><input id="feQuoteWords" type="text" placeholder="belajar, berkarya, konsisten">
+        <div class="row2">
+          <div><label for="feCountry">Negara (Contact)</label><input id="feCountry" type="text"></div>
+          <div><label for="feCity">Kota (Contact)</label><input id="feCity" type="text"></div>
+        </div>
+        <label for="feEmail">Email (Contact)</label><input id="feEmail" type="email">
+        <div class="row2">
+          <div><label for="feInstagramLabel">Instagram label</label><input id="feInstagramLabel" type="text"></div>
+          <div><label for="feInstagramUrl">Instagram URL</label><input id="feInstagramUrl" type="url"></div>
+        </div>
+        <div class="row2">
+          <div><label for="feGithubLabel">GitHub label</label><input id="feGithubLabel" type="text"></div>
+          <div><label for="feGithubUrl">GitHub URL</label><input id="feGithubUrl" type="url"></div>
+        </div>
+        <div class="row2">
+          <div><label for="feFacebookUrl">Facebook URL</label><input id="feFacebookUrl" type="url"></div>
+          <div><label for="feYoutubeUrl">YouTube URL</label><input id="feYoutubeUrl" type="url"></div>
+        </div>
+        <button id="saveFrontendBtn" class="btn block" type="button">Simpan &amp; Terapkan ke Frontend</button>
+        <div id="frontendStatus" role="status" aria-live="polite"></div>
       </div>
     </section>
   </main>
@@ -339,7 +411,7 @@
   }
 
   function showView(name){
-    ["overview","items","upload","chat"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==name));
+    ["overview","items","upload","chat","templates","frontend"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==name));
     document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -662,12 +734,105 @@
   if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
   setInterval(()=>{const v=$("view-chat");if(v&&!v.classList.contains("hidden")){loadConversations();if(activeConv)openConversation(activeConv.id);}},8000);
 
+
+  /* ===== Pengaturan chat, template, frontend ===== */
+  let chatSettings={greeting:"",auto_reply_enabled:true,auto_reply:"",templates:[]};
+  let frontendSettings={};
+  async function loadSettings(){
+    const {data,error}=await client.from("site_settings").select("key,value");
+    if(error)return;
+    (data||[]).forEach(r=>{
+      if(r.key==="chat_settings")chatSettings=Object.assign(chatSettings,r.value||{});
+      if(r.key==="frontend_settings")frontendSettings=r.value||{};
+    });
+    $("setGreeting").value=chatSettings.greeting||"";
+    $("setAutoEnabled").checked=chatSettings.auto_reply_enabled!==false;
+    $("setAutoReply").value=chatSettings.auto_reply||"";
+    renderTemplates();renderQuickTemplates();
+    $("feSiteName").value=frontendSettings.site_name||"";
+    $("feSiteLabel").value=frontendSettings.site_label||"";
+    $("feBannerTitle").value=frontendSettings.banner_title||"";
+    $("feQuoteWords").value=(frontendSettings.banner_quote_words||[]).join(", ");
+    $("feCountry").value=frontendSettings.contact_country||"";
+    $("feCity").value=frontendSettings.contact_city||"";
+    $("feEmail").value=frontendSettings.contact_email||"";
+    $("feInstagramLabel").value=frontendSettings.instagram_label||"";
+    $("feInstagramUrl").value=frontendSettings.instagram_url||"";
+    $("feGithubLabel").value=frontendSettings.github_label||"";
+    $("feGithubUrl").value=frontendSettings.github_url||"";
+    $("feFacebookUrl").value=frontendSettings.facebook_url||"";
+    $("feYoutubeUrl").value=frontendSettings.youtube_url||"";
+  }
+  function renderTemplates(){
+    const list=chatSettings.templates||[];
+    $("templateList").innerHTML=list.map((t,i)=>
+      '<div class="template-item"><label>Judul template</label><input type="text" data-tpl-title="'+i+'" value="'+esc(t.title||"")+'">'+
+      '<label>Isi pesan</label><textarea data-tpl-body="'+i+'">'+esc(t.body||"")+'</textarea>'+
+      '<button type="button" class="btn ghost" data-tpl-del="'+i+'">Hapus Template</button></div>').join("")||'<p class="sub">Belum ada template.</p>';
+    document.querySelectorAll("[data-tpl-del]").forEach(b=>b.addEventListener("click",()=>{
+      collectTemplates();chatSettings.templates.splice(Number(b.dataset.tplDel),1);renderTemplates();renderQuickTemplates();
+    }));
+  }
+  function collectTemplates(){
+    const titles=document.querySelectorAll("[data-tpl-title]");
+    chatSettings.templates=Array.from(titles).map((el,i)=>({
+      title:el.value.trim()||("Template "+(i+1)),
+      body:(document.querySelector('[data-tpl-body="'+i+'"]')||{}).value||""
+    })).filter(t=>t.body.trim());
+  }
+  function renderQuickTemplates(){
+    $("quickTemplates").innerHTML=(chatSettings.templates||[]).map((t,i)=>
+      '<button type="button" data-quick="'+i+'">⚡ '+esc(t.title||"Template")+'</button>').join("");
+    document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{
+      const t=(chatSettings.templates||[])[Number(b.dataset.quick)];
+      if(t){$("chatReply").value=t.body;$("chatReply").focus();}
+    }));
+  }
+  async function saveSetting(key,value,statusId,okText){
+    const {error}=await client.from("site_settings").upsert({key,value,updated_at:new Date().toISOString()},{onConflict:"key"});
+    if(error){setText(statusId,"Gagal simpan: "+error.message,"err");return false;}
+    setText(statusId,okText,"ok");return true;
+  }
+  $("saveChatSettingsBtn").addEventListener("click",async()=>{
+    collectTemplates();
+    chatSettings.greeting=$("setGreeting").value.trim();
+    chatSettings.auto_reply_enabled=$("setAutoEnabled").checked;
+    chatSettings.auto_reply=$("setAutoReply").value.trim();
+    await saveSetting("chat_settings",chatSettings,"chatSettingsStatus","Pengaturan chat tersimpan. Sapaan dan balasan otomatis langsung kepakai.");
+    renderQuickTemplates();
+  });
+  $("addTemplateBtn").addEventListener("click",()=>{
+    collectTemplates();chatSettings.templates.push({title:"Template baru",body:""});renderTemplates();
+  });
+  $("saveTemplatesBtn").addEventListener("click",async()=>{
+    collectTemplates();
+    chatSettings.greeting=$("setGreeting").value.trim();
+    chatSettings.auto_reply_enabled=$("setAutoEnabled").checked;
+    chatSettings.auto_reply=$("setAutoReply").value.trim();
+    if(await saveSetting("chat_settings",chatSettings,"templateStatus","Template tersimpan. Tombol template cepat di Chat CS sudah diperbarui.")){
+      renderTemplates();renderQuickTemplates();
+    }
+  });
+  $("saveFrontendBtn").addEventListener("click",async()=>{
+    frontendSettings={
+      site_name:$("feSiteName").value.trim(),site_label:$("feSiteLabel").value.trim(),
+      banner_title:$("feBannerTitle").value.trim(),
+      banner_quote_words:$("feQuoteWords").value.split(",").map(x=>x.trim()).filter(Boolean),
+      contact_country:$("feCountry").value.trim(),contact_city:$("feCity").value.trim(),
+      contact_email:$("feEmail").value.trim(),
+      instagram_label:$("feInstagramLabel").value.trim(),instagram_url:$("feInstagramUrl").value.trim(),
+      github_label:$("feGithubLabel").value.trim(),github_url:$("feGithubUrl").value.trim(),
+      facebook_url:$("feFacebookUrl").value.trim(),youtube_url:$("feYoutubeUrl").value.trim()
+    };
+    await saveSetting("frontend_settings",frontendSettings,"frontendStatus","Frontend diperbarui. Refresh website buat lihat hasilnya.");
+  });
+
   async function refreshAuth(){
     const {data}=await client.auth.getSession();
     const user=data&&data.session?data.session.user:null;
     $("loginView").classList.toggle("hidden",!!user);
     $("appView").classList.toggle("hidden",!user);
-    if(user){$("whoami").textContent="Login sebagai "+user.email;await loadItems();await loadConversations();if(location.hash==="#chat")showView("chat");}
+    if(user){$("whoami").textContent="Login sebagai "+user.email;await loadItems();await loadConversations();await loadSettings();if(location.hash==="#chat")showView("chat");}
   }
   $("loginBtn").addEventListener("click",async()=>{
     $("loginBtn").disabled=true;setText("status","Login...");
