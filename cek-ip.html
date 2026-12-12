@@ -3,20 +3,20 @@
 <head>
   <style>
     :root {
-        --primary-blue: #58a6ff;
-        --dark-bg: rgba(13, 17, 23, 0.75);
-        --border-color: #30363d;
+        --primary-blue: #ffc107;
+        --dark-bg: #20202a;
+        --border-color: rgba(255,255,255,.08);
     }
 
     .kallpolo-ip-card {
         background: var(--dark-bg);
         border: 1px solid var(--border-color);
-        border-radius: 12px;
+        border-radius: 15px;
         padding: 20px;
         max-width: 550px;
         margin: 20px auto;
-        font-family: 'Segoe UI', Consolas, monospace;
-        color: #c9d1d9;
+        font-family: inherit;
+        color: #fafafc;
         backdrop-filter: blur(10px);
         box-shadow: 0 8px 32px rgba(0,0,0,0.5);
     }
@@ -47,7 +47,7 @@
     }
 
     .label {
-        color: #8b949e;
+        color: #8c8c8e;
     }
 
     .value {
@@ -59,7 +59,7 @@
     .ip-glow {
         color: var(--primary-blue);
         font-weight: bold;
-        text-shadow: 0 0 8px rgba(88, 166, 255, 0.3);
+        text-shadow: none;
     }
 
     .btn-refresh {
@@ -77,7 +77,7 @@
 
     .btn-refresh:hover {
         background: var(--primary-blue);
-        color: #0d1117;
+        color: #20202a;
     }
 </style>
   <!-- Required meta tags -->
@@ -101,6 +101,13 @@
   <!-- LIVE CHAT -->
       <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="bd72bff2-13ff-4cbf-b899-54e0a47e5336";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 
+
+<style>
+/* Tema alat disamakan dengan tema bawaan website (mentahan nokonten.html):
+   kartu gelap #20202A, aksen kuning #FFC107, teks terang. */
+.art-content .kp-tool-card{background:#20202a;border-radius:15px;padding:30px;color:#fafafc;box-shadow:0 3px 8px 0 rgba(15,15,20,.2)}
+@media(max-width:768px){.art-content .kp-tool-card{padding:20px 15px}}
+</style>
 </head>
 <body>
   <!-- app -->
@@ -191,6 +198,9 @@
                   <div class="col-lg-12">
                     <!-- section title -->
                     <div class="art-section-title">
+                      <div class="art-title-frame">
+                        <h4>Cek IP</h4>
+                      </div>
                     </div>
                     <!-- section title end -->
                   </div>
