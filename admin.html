@@ -181,7 +181,7 @@
         <div id="upLinkWrap" class="hidden">
           <label for="upLink">Link file gambar/video</label>
           <input id="upLink" type="url" placeholder="https://.../gambar.jpg atau https://.../video.mp4">
-          <p class="sub">Paste link file langsungnya ya, yang berakhiran .jpg/.png/.webp/.gif atau .mp4/.webm, atau link CDN gambar dari Google/sosmed. Link halaman postingan Instagram/TikTok/YouTube bukan file langsung, jadi nggak bisa diambil otomatis. Dashboard bakal coba download lalu simpan ke storage lu; kalau sumbernya ngeblokir download, link-nya disimpan langsung.</p>
+          <p class="sub">Paste link file langsungnya ya, yang berakhiran .jpg/.png/.webp/.gif atau .mp4/.webm, atau link CDN gambar dari Google/sosmed. Link YouTube bisa langsung paste buat V-RANDOM. Link halaman postingan Instagram/TikTok bukan file langsung, jadi nggak bisa diambil otomatis. Dashboard bakal coba download lalu simpan ke storage lu; kalau sumbernya ngeblokir download, link-nya disimpan langsung.</p>
           <label for="upThumbLink">Link thumbnail (khusus video, boleh kosong)</label>
           <input id="upThumbLink" type="url" placeholder="https://.../thumbnail.jpg">
           <div id="upLinkPreview"></div>
@@ -412,12 +412,18 @@
     if(/\.(jpg|jpeg|png|webp|gif|avif)(\?|#|$)/.test(u))return "image";
     return "unknown";
   }
+  function youtubeId(url){
+    const m=String(url||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return m?m[1]:null;
+  }
   function isPostLink(url){
     return /(instagram\.com\/(p|reel|tv)\/|tiktok\.com\/@[^/]+\/video\/|youtube\.com\/watch|youtu\.be\/|facebook\.com\/.*\/videos\/|x\.com\/.*\/status\/|twitter\.com\/.*\/status\/)/i.test(url||"");
   }
   function previewLink(){
     const url=$("upLink").value.trim();const box=$("upLinkPreview");
     if(!url){box.innerHTML="";return;}
+    const yt=youtubeId(url);
+    if(yt){box.innerHTML='<img class="preview" src="https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg" alt="Preview YouTube"><p class="sub">Link YouTube terdeteksi. Video-nya bakal tampil sebagai embed di V-RANDOM, thumbnail otomatis dari YouTube.</p>';return;}
     if(isPostLink(url)){box.innerHTML='<p class="sub" style="color:#ff9a9a">Ini link halaman postingan, bukan file langsung. Buka postingannya, salin link file gambar/video-nya, atau download dulu lalu upload file-nya.</p>';return;}
     const kind=linkKind(url);
     if(kind==="video"||$("upSection").value==="v-random")box.innerHTML='<video class="preview" src="'+esc(url)+'" controls muted playsinline preload="metadata"></video>';
@@ -463,7 +469,9 @@
       if(section==="v-random"&&mediaFile.size>50*1024*1024){setText("uploadStatus","Video di atas 50 MB. Kompres dulu ya.","err");return;}
     }else{
       if(!/^https?:\/\//i.test(link)){setText("uploadStatus","Paste link file yang valid dulu ya, mulai https://","err");return;}
-      if(isPostLink(link)){setText("uploadStatus","Itu link halaman postingan, bukan file langsung. Salin link file gambar/video-nya, atau download dulu lalu upload file-nya.","err");return;}
+      const ytId=youtubeId(link);
+      if(ytId&&section!=="v-random"){setText("uploadStatus","Link YouTube cuma bisa masuk V-RANDOM. Ganti tujuan upload-nya ya.","err");return;}
+      if(!ytId&&isPostLink(link)){setText("uploadStatus","Itu link halaman postingan, bukan file langsung. Salin link file gambar/video-nya, atau download dulu lalu upload file-nya.","err");return;}
       const kind=linkKind(link);
       if(section==="v-random"&&kind==="image"){setText("uploadStatus","Link itu file gambar, tapi tujuannya V-RANDOM. Ganti tujuan atau link video-nya.","err");return;}
       if(section!=="v-random"&&kind==="video"){setText("uploadStatus","Link itu file video, tapi tujuannya bukan V-RANDOM. Ganti tujuan atau link gambar-nya.","err");return;}
@@ -479,6 +487,12 @@
         setText("uploadStatus","Upload file ke storage...");
         mediaUrl=await uploadToBucket(section,mediaFile);
         if(thumbFile){setText("uploadStatus","Upload thumbnail...");thumbUrl=await uploadToBucket("thumbnails",thumbFile);}
+      }else if(youtubeId(link)){
+        const ytId=youtubeId(link);
+        mediaUrl="https://www.youtube.com/watch?v="+ytId;
+        thumbUrl=thumbLink||("https://i.ytimg.com/vi/"+ytId+"/hqdefault.jpg");
+        if(!title)title="Video YouTube";
+        note=" Video YouTube tampil sebagai embed, jadi storage lu nggak kepakai.";
       }else{
         const resolved=await resolveLinkMedia(section,link);
         mediaUrl=resolved.mediaUrl;
