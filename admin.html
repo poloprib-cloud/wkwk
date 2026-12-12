@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalpolo Admin — Upload dari HP</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#1e1e28; color:#f2f2f5; }
+  main { max-width:560px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:22px; margin:8px 0 4px; }
+  p.sub { color:#b9b9c7; margin:0 0 20px; font-size:14px; line-height:1.5; }
+  .card { background:#2b2b35; border:1px solid #3a3a48; border-radius:14px; padding:16px; margin-bottom:16px; }
+  label { display:block; font-size:13px; color:#cfcfe0; margin:14px 0 6px; }
+  label:first-child { margin-top:0; }
+  input, select, textarea { width:100%; padding:12px; border-radius:10px; border:1px solid #454557; background:#1e1e28; color:#fff; font-size:16px; }
+  textarea { min-height:72px; resize:vertical; }
+  button { width:100%; padding:14px; margin-top:18px; border:0; border-radius:10px; background:#ffc107; color:#1e1e28; font-size:16px; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:wait; }
+  button.ghost { background:transparent; color:#ffc107; border:1px solid #ffc107; }
+  .hidden { display:none !important; }
+  .warn { background:#3a2f14; border:1px solid #ffc107; color:#ffe9a8; padding:12px; border-radius:10px; font-size:14px; line-height:1.5; }
+  #status { white-space:pre-wrap; font-size:14px; line-height:1.5; margin-top:14px; }
+  .ok { color:#8be89b; } .err { color:#ff9a9a; }
+  small { color:#9a9ab0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kalpolo Admin</h1>
+  <p class="sub">Upload dari HP, web otomatis update. Pilih tujuan, upload, selesai. Nggak perlu edit HTML lagi.</p>
+
+  <div id="configWarn" class="card warn hidden">
+    Konfigurasi Supabase belum diisi. Buka file <b>admin.html</b> ini, ganti
+    <code>GANTI_DENGAN_SUPABASE_URL</code> dan <code>GANTI_DENGAN_ANON_KEY</code>
+    dengan Project URL + publishable key (sb_publishable_...) atau anon public key lama dari dashboard Supabase lu.
+    Jangan pernah isi secret key (sb_secret_...) / service_role key di sini.
+  </div>
+
+  <!-- LOGIN -->
+  <section id="loginCard" class="card">
+    <label for="email">Email admin</label>
+    <input id="email" type="email" autocomplete="username" placeholder="email@lu.com">
+    <label for="password">Password admin</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password akun admin Supabase">
+    <button id="loginBtn" type="button">Login</button>
+    <p><small>Akun ini dibikin di Supabase: Authentication &rarr; Users &rarr; Add user. Password jangan dikirim ke chat.</small></p>
+  </section>
+
+  <!-- UPLOAD -->
+  <section id="uploadCard" class="card hidden">
+    <p class="sub" id="whoami"></p>
+
+    <label for="section">Tujuan upload</label>
+    <select id="section">
+      <option value="g-random">G-Random — Gambar</option>
+      <option value="v-random">V-Random — Video</option>
+      <option value="code">Code — kartu halaman 1</option>
+      <option value="code-2">Code-2 — kartu halaman 2</option>
+    </select>
+
+    <label for="title">Judul (buat code wajib, gambar/video boleh kosong)</label>
+    <input id="title" type="text" placeholder="Mis. Game Tetris V.3">
+
+    <div id="codeFields" class="hidden">
+      <label for="description">Deskripsi singkat</label>
+      <textarea id="description" placeholder="Mis. Game Tetris sederhana"></textarea>
+      <label for="demoUrl">Demo URL</label>
+      <input id="demoUrl" type="url" placeholder="https://kallpolo.github.io/Tetris/">
+      <label for="githubUrl">GitHub URL</label>
+      <input id="githubUrl" type="url" placeholder="https://github.com/Kallpolo/Tetris">
+    </div>
+
+    <label for="mediaFile" id="mediaLabel">File gambar</label>
+    <input id="mediaFile" type="file" accept="image/*">
+
+    <div id="thumbWrap" class="hidden">
+      <label for="thumbFile">Thumbnail video (gambar, boleh kosong)</label>
+      <input id="thumbFile" type="file" accept="image/*">
+    </div>
+
+    <label for="sortOrder">Urutan tampil (angka kecil duluan, boleh kosong)</label>
+    <input id="sortOrder" type="number" inputmode="numeric" placeholder="0">
+
+    <button id="uploadBtn" type="button">Upload &amp; Simpan</button>
+    <button id="logoutBtn" type="button" class="ghost">Logout</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ============================================================
+  // KONFIGURASI — WAJIB DIGANTI SETELAH DAFTAR SUPABASE GRATIS
+  // Ambil dari: Supabase dashboard -> Project Settings -> API
+  //   SUPABASE_URL      = Project URL
+  //   SUPABASE_ANON_KEY = publishable key (sb_publishable_...) ATAU anon public key lama (boleh di frontend)
+  // JANGAN taruh service_role key / password apa pun di file ini.
+  // ============================================================
+  const SUPABASE_URL = "https://zawtjwmjbyuoauxqescl.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inphd3Rqd21qYnl1b2F1eHFlc2NsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjc3MDYsImV4cCI6MjExMjYwMzcwNn0.GaH1vfTaOUyK-OJXnAtm4_Em-UFKaCaQKwkMeOPq6mU";
+  const BUCKET = "kalpolo-media";
+
+  const $ = (id) => document.getElementById(id);
+  const configured = !SUPABASE_URL.startsWith("GANTI_") && !SUPABASE_ANON_KEY.startsWith("GANTI_");
+  if (!configured) $("configWarn").classList.remove("hidden");
+
+  const supabaseClient = configured
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  function setStatus(text, cls) {
+    const el = $("status");
+    el.textContent = text;
+    el.className = cls || "";
+  }
+
+  function syncSectionUI() {
+    const section = $("section").value;
+    const isCode = section === "code" || section === "code-2";
+    $("codeFields").classList.toggle("hidden", !isCode);
+    $("thumbWrap").classList.toggle("hidden", section !== "v-random");
+    $("mediaLabel").textContent =
+      section === "g-random" ? "File gambar" :
+      section === "v-random" ? "File video (kompres dulu, target di bawah 10-20 MB)" :
+      "Cover kartu code (gambar)";
+    $("mediaFile").accept = section === "v-random" ? "video/*" : "image/*";
+  }
+  $("section").addEventListener("change", syncSectionUI);
+  syncSectionUI();
+
+  async function refreshAuthUI() {
+    if (!supabaseClient) return;
+    const { data } = await supabaseClient.auth.getSession();
+    const user = data && data.session ? data.session.user : null;
+    $("loginCard").classList.toggle("hidden", !!user);
+    $("uploadCard").classList.toggle("hidden", !user);
+    if (user) $("whoami").textContent = "Login sebagai " + user.email;
+  }
+
+  $("loginBtn").addEventListener("click", async () => {
+    if (!supabaseClient) { alert("Isi konfigurasi Supabase dulu di file admin.html."); return; }
+    $("loginBtn").disabled = true;
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+    $("loginBtn").disabled = false;
+    if (error) { alert("Login gagal: " + error.message); return; }
+    $("password").value = "";
+    await refreshAuthUI();
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    if (supabaseClient) await supabaseClient.auth.signOut();
+    await refreshAuthUI();
+  });
+
+  function safeName(name) {
+    return name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "") || "file";
+  }
+
+  async function uploadToBucket(folder, file) {
+    const path = folder + "/" + Date.now() + "-" + safeName(file.name);
+    const { error } = await supabaseClient.storage.from(BUCKET).upload(path, file, {
+      cacheControl: "3600",
+      upsert: false
+    });
+    if (error) throw error;
+    const { data } = supabaseClient.storage.from(BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  $("uploadBtn").addEventListener("click", async () => {
+    if (!supabaseClient) { setStatus("Konfigurasi Supabase belum diisi.", "err"); return; }
+    const section = $("section").value;
+    const isCode = section === "code" || section === "code-2";
+    const mediaFile = $("mediaFile").files[0];
+    const thumbFile = $("thumbFile").files[0];
+    const title = $("title").value.trim();
+
+    if (!mediaFile) { setStatus("Pilih file-nya dulu ya.", "err"); return; }
+    if (isCode && !title) { setStatus("Kartu code butuh judul.", "err"); return; }
+    if (section === "v-random" && mediaFile.size > 50 * 1024 * 1024) {
+      setStatus("Video ini di atas 50 MB. Kompres dulu ya, storage gratis cepet penuh kalau video gede-gede.", "err");
+      return;
+    }
+
+    $("uploadBtn").disabled = true;
+    try {
+      setStatus("Upload file ke storage...");
+      const mediaUrl = await uploadToBucket(section, mediaFile);
+      let thumbnailUrl = null;
+      if (thumbFile) {
+        setStatus("Upload thumbnail...");
+        thumbnailUrl = await uploadToBucket("thumbnails", thumbFile);
+      }
+      setStatus("Simpan data ke database...");
+      const row = {
+        section: section,
+        title: title || null,
+        description: isCode ? ($("description").value.trim() || null) : null,
+        media_url: mediaUrl,
+        thumbnail_url: thumbnailUrl,
+        demo_url: isCode ? ($("demoUrl").value.trim() || null) : null,
+        github_url: isCode ? ($("githubUrl").value.trim() || null) : null,
+        sort_order: parseInt($("sortOrder").value, 10) || 0
+      };
+      const { error } = await supabaseClient.from("items").insert(row);
+      if (error) throw error;
+      setStatus("Berhasil! Item baru sudah tersimpan ke section " + section + ". Refresh halaman web lu buat lihat hasilnya.", "ok");
+      $("mediaFile").value = "";
+      $("thumbFile").value = "";
+    } catch (err) {
+      setStatus("Gagal: " + (err && err.message ? err.message : String(err)), "err");
+    } finally {
+      $("uploadBtn").disabled = false;
+    }
+  });
+
+  refreshAuthUI();
+</script>
+</body>
+</html>
