@@ -191,6 +191,7 @@
       <button type="button" data-view="frontend"><span class="ico">✎</span>Edit Frontend</button>
       <div class="nav-group">Customer Service</div>
       <button type="button" data-view="chat"><span class="ico">💬</span>Chat CS <span id="chatBadge"></span></button>
+      <button type="button" data-view="contact"><span class="ico">✉</span>Pesan Contact <span id="contactBadge"></span></button>
       <button type="button" data-view="templates"><span class="ico">⚡</span>Pesan Otomatis &amp; Template</button>
       <div class="nav-group">Website</div>
       <button type="button" onclick="window.open('home.html','_blank')"><span class="ico">↗</span>Lihat Website</button>
@@ -325,6 +326,15 @@
       </div>
     </section>
 
+
+    <!-- PESAN CONTACT -->
+    <section id="view-contact" class="hidden">
+      <h2>Pesan Contact</h2>
+      <p class="sub">Pesan dari form Contact website masuk ke sini langsung, tanpa FormSubmit. HP lu juga dapat notif push tiap ada pesan baru.</p>
+      <button id="contactRefreshBtn" class="btn ghost" type="button">Refresh Pesan</button>
+      <div id="contactStatus" role="status" aria-live="polite"></div>
+      <div id="contactList" style="margin-top:16px"></div>
+    </section>
     <!-- TEMPLATE & OTOMATIS -->
     <section id="view-templates" class="hidden">
       <h2>Pesan Otomatis &amp; Template</h2>
@@ -394,9 +404,13 @@
         
 
         
-        <label for="feContactDestEmail">Email tujuan form Contact (backend, pesan pengunjung masuk ke email ini)</label>
+        <label for="feContactDestEmail">Email admin (info, pesan Contact masuk ke dashboard + notif push)</label>
         <input id="feContactDestEmail" type="email" placeholder="haikal@kallpolo.xyz">
-        <p class="sub">Kalau ganti email tujuan, FormSubmit akan kirim email aktivasi ke email baru itu sekali. Klik link aktivasi di email tersebut biar pesan mulai masuk.</p>
+        <p class="sub">Form Contact sekarang backend bawaan: pesan masuk ke menu Pesan Contact di dashboard dan HP lu dapat notif push. Nggak pakai FormSubmit lagi, jadi ganti domain pun tetap jalan.</p>
+        <label for="feSiteUrl">URL website (buat referensi, bebas ganti kalau domain berubah)</label>
+        <input id="feSiteUrl" type="url" placeholder="https://haikalylstnsyh.xyz">
+        <label for="feContactSuccess">Teks setelah pesan terkirim</label>
+        <input id="feContactSuccess" type="text" placeholder="Pesan terkirim. Makasih, nanti gua balas secepatnya ya.">
         <div class="row2">
           <div><label for="feContactHeading">Judul info kontak</label><input id="feContactHeading" type="text" placeholder="Contact information"></div>
           <div><label for="feContactFormHeading">Judul form</label><input id="feContactFormHeading" type="text" placeholder="Get in touch"></div>
@@ -817,6 +831,33 @@
     }catch(err){setText("chatStatus","Gagal kirim: "+(err.message||err),"err");}
     finally{$("chatSendBtn").disabled=false;}
   });
+
+  async function loadContactMessages(){
+    const {data,error}=await client.from("contact_messages").select("*").order("created_at",{ascending:false}).limit(100);
+    if(error){setText("contactStatus","Gagal muat pesan: "+error.message,"err");return;}
+    const rows=data||[];
+    const unread=rows.filter(r=>!r.read_admin).length;
+    $("contactBadge").textContent=unread>0?"("+unread+")":"";
+    if(!rows.length){$("contactList").innerHTML='<p class="sub">Belum ada pesan Contact. Nanti pengunjung yang isi form muncul di sini.</p>';return;}
+    $("contactList").innerHTML=rows.map(r=>
+      '<div class="card" style="margin-bottom:14px;'+(r.read_admin?"":"border-color:rgba(255,193,7,.55)")+'">'+
+      '<b>'+esc(r.name)+'</b> <span class="sub">&lt;'+esc(r.email)+'&gt; · '+fmtTime(r.created_at)+(r.read_admin?"":" · <span style='color:#ffc107'>baru</span>")+'</span>'+
+      (r.subject?'<div style="margin-top:8px"><b>'+esc(r.subject)+'</b></div>':"")+
+      '<p style="white-space:pre-wrap;margin:10px 0">'+esc(r.message)+'</p>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+      '<a class="btn" href="mailto:'+esc(r.email)+'?subject='+encodeURIComponent("Re: "+(r.subject||"Pesan dari website Kalpolo"))+'">Balas via Email</a>'+
+      (r.read_admin?"":'<button type="button" class="btn ghost" data-contact-read="'+r.id+'">Tandai Dibaca</button>')+
+      '<button type="button" class="btn ghost" data-contact-del="'+r.id+'">Hapus</button></div></div>').join("");
+    document.querySelectorAll("[data-contact-read]").forEach(b=>b.addEventListener("click",async()=>{
+      await client.from("contact_messages").update({read_admin:true}).eq("id",b.dataset.contactRead);loadContactMessages();
+    }));
+    document.querySelectorAll("[data-contact-del]").forEach(b=>b.addEventListener("click",async()=>{
+      if(!confirm("Hapus pesan ini?"))return;
+      await client.from("contact_messages").delete().eq("id",b.dataset.contactDel);loadContactMessages();
+    }));
+  }
+  $("contactRefreshBtn").addEventListener("click",loadContactMessages);
+  setInterval(()=>{const v=$("view-contact");if(v&&!v.classList.contains("hidden"))loadContactMessages();},10000);
   function urlBase64ToUint8Array(base64String){
     const padding="=".repeat((4-base64String.length%4)%4);
     const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
@@ -898,6 +939,8 @@
     $("feFacebookUrl").value=frontendSettings.facebook_url||"";
     $("feYoutubeUrl").value=frontendSettings.youtube_url||"";
     $("feContactDestEmail").value=frontendSettings.contact_destination_email||frontendSettings.contact_email||"";
+    $("feSiteUrl").value=frontendSettings.site_url||"https://haikalylstnsyh.xyz";
+    $("feContactSuccess").value=frontendSettings.contact_success_text||"";
     $("feContactHeading").value=frontendSettings.contact_heading||"";
     $("feContactFormHeading").value=frontendSettings.contact_form_heading||"";
     $("feContactButton").value=frontendSettings.contact_button||"";
@@ -989,6 +1032,8 @@
       live2d_mobile_width:parseInt($("feLive2dMobileWidth").value,10)||110,
       live2d_position:$("feLive2dPosition").value,
       contact_destination_email:$("feContactDestEmail").value.trim(),
+      site_url:$("feSiteUrl").value.trim(),
+      contact_success_text:$("feContactSuccess").value.trim(),
       contact_heading:$("feContactHeading").value.trim(),
       contact_form_heading:$("feContactFormHeading").value.trim(),
       contact_button:$("feContactButton").value.trim(),
@@ -1014,7 +1059,7 @@
     const user=data&&data.session?data.session.user:null;
     $("loginView").classList.toggle("hidden",!!user);
     $("appView").classList.toggle("hidden",!user);
-    if(user){$("whoami").textContent="Login sebagai "+user.email;await loadItems();await loadConversations();await loadSettings();if(location.hash==="#chat")showView("chat");}
+    if(user){$("whoami").textContent="Login sebagai "+user.email;await loadItems();await loadConversations();await loadContactMessages();await loadSettings();if(location.hash==="#chat")showView("chat");}
   }
   $("loginBtn").addEventListener("click",async()=>{
     $("loginBtn").disabled=true;setText("status","Login...");
