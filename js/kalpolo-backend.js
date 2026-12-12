@@ -152,6 +152,21 @@
       var slider = container.closest(
         ".art-works-slider, .art-blog-slider, .art-testimonial-slider, .swiper-container"
       );
+      // Slide baru belum punya lebar inline dari Swiper. Samakan dengan
+      // slide lama supaya frame gambar (padding-bottom 60%) punya tinggi.
+      var slides = container.querySelectorAll(".swiper-slide");
+      var refSlide = null;
+      Array.prototype.forEach.call(slides, function (slide) {
+        if (!refSlide && slide.style && slide.style.width) refSlide = slide;
+      });
+      if (refSlide) {
+        Array.prototype.forEach.call(slides, function (slide) {
+          if (!slide.style.width) {
+            slide.style.width = refSlide.style.width;
+            slide.style.marginRight = refSlide.style.marginRight;
+          }
+        });
+      }
       if (slider && slider.swiper && typeof slider.swiper.update === "function") {
         var refreshSwiper = function () {
           try {
@@ -172,10 +187,46 @@
         // benar-benar selesai. Update di tengah preloader bikin Swiper
         // menghitung lebar slide 0 dan slider-nya runtuh (gambar lama
         // ikut tidak terlihat walau masih ada di halaman).
+        var reinitCount = 0;
+        var reinitIfCollapsed = function () {
+          try {
+            if (slider.offsetHeight >= 80 || reinitCount >= 2 || !window.Swiper) return;
+            reinitCount += 1;
+            if (slider.swiper && typeof slider.swiper.destroy === "function") {
+              slider.swiper.destroy(false, true);
+            }
+            new window.Swiper(slider, {
+              slidesPerView: 3,
+              spaceBetween: 30,
+              speed: 1400,
+              autoplay: { delay: 4000 },
+              pagination: { el: ".swiper-pagination", clickable: true },
+              navigation: {
+                nextEl: ".art-works-swiper-next",
+                prevEl: ".art-works-swiper-prev"
+              },
+              observer: true,
+              observeParents: true,
+              initialSlide: 0,
+              breakpoints: {
+                1500: { slidesPerView: 2 },
+                1200: { slidesPerView: 2 },
+                992: { slidesPerView: 1 }
+              }
+            });
+          } catch (e) { /* biarkan update biasa yang bekerja */ }
+        };
         refreshSwiper();
         window.requestAnimationFrame(refreshSwiper);
         window.setTimeout(refreshSwiper, 350);
-        window.setTimeout(refreshSwiper, 1200);
+        window.setTimeout(function () { refreshSwiper(); reinitIfCollapsed(); }, 1200);
+        window.setTimeout(function () { refreshSwiper(); reinitIfCollapsed(); }, 3000);
+        window.setTimeout(refreshSwiper, 6000);
+        if (document.readyState !== "complete") {
+          window.addEventListener("load", function () {
+            window.setTimeout(function () { refreshSwiper(); reinitIfCollapsed(); }, 300);
+          });
+        }
       }
     } catch (e) { /* widget lama tidak ketemu: item tetap tampil di DOM */ }
     try {
