@@ -150,7 +150,7 @@
     <!-- UPLOAD -->
     <section id="view-upload" class="hidden">
       <h2>Upload Baru</h2>
-      <p class="sub">Pilih tujuan, upload file, item langsung masuk frontend tanpa edit HTML.</p>
+      <p class="sub">Pilih tujuan, upload file dari HP atau paste link file gambar/video dari mana aja, item langsung masuk frontend tanpa edit HTML.</p>
       <div class="card">
         <label for="upSection">Tujuan upload</label>
         <select id="upSection">
@@ -169,8 +169,23 @@
             <div><label for="upGithub">GitHub URL</label><input id="upGithub" type="url" placeholder="https://github.com/Kallpolo/Tetris"></div>
           </div>
         </div>
-        <label for="upMedia" id="upMediaLabel">File gambar</label>
-        <input id="upMedia" type="file" accept="image/*">
+        <label for="upSource">Sumber media</label>
+        <select id="upSource">
+          <option value="file">Upload file dari HP</option>
+          <option value="link">Paste link gambar/video</option>
+        </select>
+        <div id="upFileWrap">
+          <label for="upMedia" id="upMediaLabel">File gambar</label>
+          <input id="upMedia" type="file" accept="image/*">
+        </div>
+        <div id="upLinkWrap" class="hidden">
+          <label for="upLink">Link file gambar/video</label>
+          <input id="upLink" type="url" placeholder="https://.../gambar.jpg atau https://.../video.mp4">
+          <p class="sub">Paste link file langsungnya ya, yang berakhiran .jpg/.png/.webp/.gif atau .mp4/.webm, atau link CDN gambar dari Google/sosmed. Link halaman postingan Instagram/TikTok/YouTube bukan file langsung, jadi nggak bisa diambil otomatis. Dashboard bakal coba download lalu simpan ke storage lu; kalau sumbernya ngeblokir download, link-nya disimpan langsung.</p>
+          <label for="upThumbLink">Link thumbnail (khusus video, boleh kosong)</label>
+          <input id="upThumbLink" type="url" placeholder="https://.../thumbnail.jpg">
+          <div id="upLinkPreview"></div>
+        </div>
         <div id="upThumbWrap" class="hidden">
           <label for="upThumb">Thumbnail video (gambar, boleh kosong)</label>
           <input id="upThumb" type="file" accept="image/*">
@@ -365,34 +380,102 @@
 
   function syncUploadUI(){
     const s=$("upSection").value;const code=s==="code"||s==="code-2";
+    const link=$("upSource").value==="link";
     $("upCodeFields").classList.toggle("hidden",!code);
-    $("upThumbWrap").classList.toggle("hidden",s!=="v-random");
+    $("upFileWrap").classList.toggle("hidden",link);
+    $("upLinkWrap").classList.toggle("hidden",!link);
+    $("upThumbWrap").classList.toggle("hidden",s!=="v-random"||link);
     $("upMediaLabel").textContent=s==="g-random"?"File gambar":s==="v-random"?"File video (kompres dulu, target di bawah 10-20 MB)":"Cover kartu code (gambar)";
     $("upMedia").accept=s==="v-random"?"video/*":"image/*";
+    previewLink();
   }
-  $("upSection").addEventListener("change",syncUploadUI);syncUploadUI();
+  function linkKind(url){
+    const u=String(url||"").toLowerCase();
+    if(/\.(mp4|webm|mov)(\?|#|$)/.test(u))return "video";
+    if(/\.(jpg|jpeg|png|webp|gif|avif)(\?|#|$)/.test(u))return "image";
+    return "unknown";
+  }
+  function isPostLink(url){
+    return /(instagram\.com\/(p|reel|tv)\/|tiktok\.com\/@[^/]+\/video\/|youtube\.com\/watch|youtu\.be\/|facebook\.com\/.*\/videos\/|x\.com\/.*\/status\/|twitter\.com\/.*\/status\/)/i.test(url||"");
+  }
+  function previewLink(){
+    const url=$("upLink").value.trim();const box=$("upLinkPreview");
+    if(!url){box.innerHTML="";return;}
+    if(isPostLink(url)){box.innerHTML='<p class="sub" style="color:#ff9a9a">Ini link halaman postingan, bukan file langsung. Buka postingannya, salin link file gambar/video-nya, atau download dulu lalu upload file-nya.</p>';return;}
+    const kind=linkKind(url);
+    if(kind==="video"||$("upSection").value==="v-random")box.innerHTML='<video class="preview" src="'+esc(url)+'" controls muted playsinline preload="metadata"></video>';
+    else box.innerHTML='<img class="preview" src="'+esc(url)+'" alt="Preview link" onerror="this.outerHTML=\'<p class=&quot;sub&quot; style=&quot;color:#ff9a9a&quot;>Preview gagal dimuat. Link-nya mungkin bukan file gambar langsung atau diblokir sumbernya.</p>\'">';
+  }
+  $("upSection").addEventListener("change",syncUploadUI);
+  $("upSource").addEventListener("change",syncUploadUI);
+  $("upLink").addEventListener("input",previewLink);
+  syncUploadUI();
+
+  async function resolveLinkMedia(section,url){
+    // Coba download file-nya lalu simpan ke storage sendiri.
+    // Kalau sumber ngeblokir (CORS/hotlink), simpan link langsungnya.
+    try{
+      setText("uploadStatus","Coba download file dari link...");
+      const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);
+      const res=await fetch(url,{signal:ctrl.signal});clearTimeout(timer);
+      if(!res.ok)throw new Error("HTTP "+res.status);
+      const blob=await res.blob();
+      const type=blob.type||"";
+      const wantVideo=section==="v-random";
+      if(wantVideo&&!type.startsWith("video/"))throw new Error("link bukan file video ("+(type||"tipe tidak dikenal")+")");
+      if(!wantVideo&&!type.startsWith("image/"))throw new Error("link bukan file gambar ("+(type||"tipe tidak dikenal")+")");
+      if(blob.size>50*1024*1024)throw new Error("file di atas 50 MB");
+      const ext=(url.split(/[?#]/)[0].match(/\.([a-z0-9]+)$/i)||[])[1]||(wantVideo?"mp4":"jpg");
+      const file=new File([blob],"link-"+Date.now()+"."+ext,{type:type||undefined});
+      setText("uploadStatus","Download berhasil, upload ke storage lu...");
+      return {mediaUrl:await uploadToBucket(section,file),stored:true};
+    }catch(err){
+      return {mediaUrl:url,stored:false,reason:err.message||String(err)};
+    }
+  }
 
   $("uploadBtn").addEventListener("click",async()=>{
     const section=$("upSection").value;const code=section==="code"||section==="code-2";
+    const source=$("upSource").value;
     const mediaFile=$("upMedia").files[0];const thumbFile=$("upThumb").files[0];
-    const title=$("upTitle").value.trim();
-    if(!mediaFile){setText("uploadStatus","Pilih file-nya dulu ya.","err");return;}
+    const link=$("upLink").value.trim();const thumbLink=$("upThumbLink").value.trim();
+    let title=$("upTitle").value.trim();
     if(code&&!title){setText("uploadStatus","Kartu code butuh judul.","err");return;}
-    if(section==="v-random"&&mediaFile.size>50*1024*1024){setText("uploadStatus","Video di atas 50 MB. Kompres dulu ya.","err");return;}
+    if(source==="file"){
+      if(!mediaFile){setText("uploadStatus","Pilih file-nya dulu ya.","err");return;}
+      if(section==="v-random"&&mediaFile.size>50*1024*1024){setText("uploadStatus","Video di atas 50 MB. Kompres dulu ya.","err");return;}
+    }else{
+      if(!/^https?:\/\//i.test(link)){setText("uploadStatus","Paste link file yang valid dulu ya, mulai https://","err");return;}
+      if(isPostLink(link)){setText("uploadStatus","Itu link halaman postingan, bukan file langsung. Salin link file gambar/video-nya, atau download dulu lalu upload file-nya.","err");return;}
+      const kind=linkKind(link);
+      if(section==="v-random"&&kind==="image"){setText("uploadStatus","Link itu file gambar, tapi tujuannya V-RANDOM. Ganti tujuan atau link video-nya.","err");return;}
+      if(section!=="v-random"&&kind==="video"){setText("uploadStatus","Link itu file video, tapi tujuannya bukan V-RANDOM. Ganti tujuan atau link gambar-nya.","err");return;}
+      if(!title){
+        const name=decodeURIComponent(link.split(/[?#]/)[0].split("/").pop()||"").replace(/\.[a-z0-9]+$/i,"").replace(/[-_]+/g," ").trim();
+        if(name)title=name;
+      }
+    }
     $("uploadBtn").disabled=true;
     try{
-      setText("uploadStatus","Upload file ke storage...");
-      const mediaUrl=await uploadToBucket(section,mediaFile);
-      let thumbUrl=null;
-      if(thumbFile){setText("uploadStatus","Upload thumbnail...");thumbUrl=await uploadToBucket("thumbnails",thumbFile);}
+      let mediaUrl=null;let thumbUrl=null;let note="";
+      if(source==="file"){
+        setText("uploadStatus","Upload file ke storage...");
+        mediaUrl=await uploadToBucket(section,mediaFile);
+        if(thumbFile){setText("uploadStatus","Upload thumbnail...");thumbUrl=await uploadToBucket("thumbnails",thumbFile);}
+      }else{
+        const resolved=await resolveLinkMedia(section,link);
+        mediaUrl=resolved.mediaUrl;
+        note=resolved.stored?" File-nya sudah disimpan ke storage lu.":" Sumbernya ngeblokir download ("+resolved.reason+"), jadi link langsungnya yang disimpan. Kalau link sumber mati, gambar/video ini ikut mati.";
+        if(thumbLink)thumbUrl=thumbLink;
+      }
       setText("uploadStatus","Simpan data ke database...");
       const row={section,title:title||null,description:code?($("upDescription").value.trim()||null):null,
         media_url:mediaUrl,thumbnail_url:thumbUrl,demo_url:code?($("upDemo").value.trim()||null):null,
         github_url:code?($("upGithub").value.trim()||null):null,sort_order:parseInt($("upSort").value,10)||0};
       const {error}=await client.from("items").insert(row);
       if(error)throw error;
-      setText("uploadStatus","Berhasil! Item sudah masuk "+(SECTION_LABEL[section]||section)+". Refresh halaman frontend buat lihat hasilnya.","ok");
-      $("upMedia").value="";$("upThumb").value="";$("upTitle").value="";
+      setText("uploadStatus","Berhasil! Item sudah masuk "+(SECTION_LABEL[section]||section)+"."+note+" Refresh halaman frontend buat lihat hasilnya.","ok");
+      $("upMedia").value="";$("upThumb").value="";$("upTitle").value="";$("upLink").value="";$("upThumbLink").value="";previewLink();
       await loadItems();
     }catch(err){setText("uploadStatus","Gagal: "+(err.message||err),"err");}
     finally{$("uploadBtn").disabled=false;}
