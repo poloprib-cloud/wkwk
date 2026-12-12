@@ -335,6 +335,21 @@
         <div class="switch-row"><input id="setAutoEnabled" type="checkbox"><label for="setAutoEnabled" style="margin:0">Balasan otomatis aktif pas chat pertama masuk</label></div>
         <label for="setAutoReply">Isi balasan otomatis</label>
         <textarea id="setAutoReply" style="min-height:100px"></textarea>
+        
+        <h3 style="margin:24px 0 4px">Bubble Chat CS</h3>
+        <p class="sub">Atur tombol chat bulat di pojok website: warna ring, ukuran, posisi, label, dan teks status di kotak chat.</p>
+        <div class="row2">
+          <div><label for="setBubbleColor">Warna ring bubble</label><input id="setBubbleColor" type="color" value="#ffc107" style="height:48px;padding:6px"></div>
+          <div><label for="setBubbleSize">Ukuran bubble (px)</label><input id="setBubbleSize" type="range" min="44" max="84" step="2" value="60"><div class="sub" id="setBubbleSizeVal">60 px</div></div>
+        </div>
+        <div class="row2">
+          <div><label for="setBubblePosition">Posisi bubble</label><select id="setBubblePosition"><option value="right">Kanan bawah</option><option value="left">Kiri bawah</option></select></div>
+          <div><label for="setBubbleLabel">Label di samping bubble (kosongkan kalau tidak mau)</label><input id="setBubbleLabel" type="text" placeholder="Chat admin"></div>
+        </div>
+        <label for="setChatStatus">Teks status di kotak chat</label>
+        <input id="setChatStatus" type="text" placeholder="Biasanya dibalas secepatnya">
+        <label for="setChatTitle">Judul kotak chat</label>
+        <input id="setChatTitle" type="text" placeholder="Haikal — Admin Kalpolo">
         <button id="saveChatSettingsBtn" class="btn" type="button">Simpan Pengaturan Chat</button>
         <div id="chatSettingsStatus" role="status" aria-live="polite"></div>
       </div>
@@ -835,6 +850,13 @@
       if(r.key==="frontend_settings")frontendSettings=r.value||{};
     });
     $("setGreeting").value=chatSettings.greeting||"";
+    $("setBubbleColor").value=chatSettings.bubble_color||"#ffc107";
+    $("setBubbleSize").value=chatSettings.bubble_size||60;
+    $("setBubbleSizeVal").textContent=($("setBubbleSize").value)+" px";
+    $("setBubblePosition").value=chatSettings.bubble_position||"right";
+    $("setBubbleLabel").value=chatSettings.bubble_label||"";
+    $("setChatStatus").value=chatSettings.status_text||"";
+    $("setChatTitle").value=chatSettings.chat_title||"";
     $("setAutoEnabled").checked=chatSettings.auto_reply_enabled!==false;
     $("setAutoReply").value=chatSettings.auto_reply||"";
     renderTemplates();renderQuickTemplates();
@@ -892,6 +914,12 @@
     chatSettings.greeting=$("setGreeting").value.trim();
     chatSettings.auto_reply_enabled=$("setAutoEnabled").checked;
     chatSettings.auto_reply=$("setAutoReply").value.trim();
+    chatSettings.bubble_color=$("setBubbleColor").value;
+    chatSettings.bubble_size=parseInt($("setBubbleSize").value,10)||60;
+    chatSettings.bubble_position=$("setBubblePosition").value;
+    chatSettings.bubble_label=$("setBubbleLabel").value.trim();
+    chatSettings.status_text=$("setChatStatus").value.trim();
+    chatSettings.chat_title=$("setChatTitle").value.trim();
     await saveSetting("chat_settings",chatSettings,"chatSettingsStatus","Pengaturan chat tersimpan. Sapaan dan balasan otomatis langsung kepakai.");
     renderQuickTemplates();
   });
@@ -903,6 +931,12 @@
     chatSettings.greeting=$("setGreeting").value.trim();
     chatSettings.auto_reply_enabled=$("setAutoEnabled").checked;
     chatSettings.auto_reply=$("setAutoReply").value.trim();
+    chatSettings.bubble_color=$("setBubbleColor").value;
+    chatSettings.bubble_size=parseInt($("setBubbleSize").value,10)||60;
+    chatSettings.bubble_position=$("setBubblePosition").value;
+    chatSettings.bubble_label=$("setBubbleLabel").value.trim();
+    chatSettings.status_text=$("setChatStatus").value.trim();
+    chatSettings.chat_title=$("setChatTitle").value.trim();
     if(await saveSetting("chat_settings",chatSettings,"templateStatus","Template tersimpan. Tombol template cepat di Chat CS sudah diperbarui.")){
       renderTemplates();renderQuickTemplates();
     }
@@ -932,6 +966,7 @@
   }
   $("feLive2dWidth").addEventListener("input",syncLive2dLabels);
   $("feLive2dMobileWidth").addEventListener("input",syncLive2dLabels);
+  $("setBubbleSize").addEventListener("input",()=>{$("setBubbleSizeVal").textContent=$("setBubbleSize").value+" px";});
   async function refreshAuth(){
     const {data}=await client.auth.getSession();
     const user=data&&data.session?data.session.user:null;
