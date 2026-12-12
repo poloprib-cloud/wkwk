@@ -271,7 +271,24 @@
     if(path) await client.storage.from(BUCKET).remove([path]);
   }
   function safeName(name){return name.toLowerCase().replace(/[^a-z0-9.]+/g,"-").replace(/^-+|-+$/g,"")||"file";}
+  async function compressImage(file){
+    // Kecilkan gambar sebelum masuk storage biar web ringan dan
+    // kuota gratis awet: maksimal 1600px, format WebP kualitas 85%.
+    try{
+      if(!file.type||!file.type.startsWith("image/")||file.type==="image/gif")return file;
+      const bmp=await createImageBitmap(file);
+      const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+      if(scale>=1&&file.size<350*1024)return file;
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.round(bmp.width*scale);canvas.height=Math.round(bmp.height*scale);
+      canvas.getContext("2d").drawImage(bmp,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(r=>canvas.toBlob(r,"image/webp",0.85));
+      if(!blob||blob.size>=file.size)return file;
+      return new File([blob],file.name.replace(/\.[a-z0-9]+$/i,"")+".webp",{type:"image/webp"});
+    }catch(e){return file;}
+  }
   async function uploadToBucket(folder,file){
+    file=await compressImage(file);
     const path=folder+"/"+Date.now()+"-"+safeName(file.name);
     const {error}=await client.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false});
     if(error) throw error;
