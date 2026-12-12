@@ -3,223 +3,419 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kalpolo Admin — Upload dari HP</title>
+<title>Kalpolo Admin Dashboard</title>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#1e1e28; color:#f2f2f5; }
-  main { max-width:560px; margin:0 auto; padding:20px 16px 48px; }
-  h1 { font-size:22px; margin:8px 0 4px; }
-  p.sub { color:#b9b9c7; margin:0 0 20px; font-size:14px; line-height:1.5; }
-  .card { background:#2b2b35; border:1px solid #3a3a48; border-radius:14px; padding:16px; margin-bottom:16px; }
-  label { display:block; font-size:13px; color:#cfcfe0; margin:14px 0 6px; }
-  label:first-child { margin-top:0; }
-  input, select, textarea { width:100%; padding:12px; border-radius:10px; border:1px solid #454557; background:#1e1e28; color:#fff; font-size:16px; }
-  textarea { min-height:72px; resize:vertical; }
-  button { width:100%; padding:14px; margin-top:18px; border:0; border-radius:10px; background:#ffc107; color:#1e1e28; font-size:16px; font-weight:700; cursor:pointer; }
-  button:disabled { opacity:.55; cursor:wait; }
-  button.ghost { background:transparent; color:#ffc107; border:1px solid #ffc107; }
-  .hidden { display:none !important; }
-  .warn { background:#3a2f14; border:1px solid #ffc107; color:#ffe9a8; padding:12px; border-radius:10px; font-size:14px; line-height:1.5; }
-  #status { white-space:pre-wrap; font-size:14px; line-height:1.5; margin-top:14px; }
-  .ok { color:#8be89b; } .err { color:#ff9a9a; }
-  small { color:#9a9ab0; }
+  :root{color-scheme:dark;--bg:#191923;--panel:#23232f;--panel2:#2b2b35;--line:#3a3a48;--text:#f2f2f5;--muted:#b9b9c7;--accent:#ffc107;--danger:#ff6b6b;--ok:#8be89b}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  a{color:var(--accent)}button{cursor:pointer;font:inherit}
+  .hidden{display:none!important}
+  /* login */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .login-card h1{margin:0 0 6px;font-size:26px}.sub{color:var(--muted);line-height:1.5;font-size:14px}
+  label{display:block;font-size:13px;color:#cfcfe0;margin:16px 0 6px}
+  input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #454557;background:#1e1e28;color:#fff;font-size:16px}
+  textarea{min-height:76px;resize:vertical}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border:0;border-radius:10px;background:var(--accent);color:#1e1e28;font-weight:700;text-decoration:none}
+  .btn:disabled{opacity:.55;cursor:wait}.btn.block{width:100%;margin-top:20px}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+  .btn.small{padding:8px 12px;font-size:14px}
+  /* layout */
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:240px;flex:0 0 240px;background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+  .brand{font-size:22px;font-weight:800}.brand span{color:var(--accent)}
+  .who{color:var(--muted);font-size:13px;margin:6px 0 22px;word-break:break-all}
+  .nav{display:flex;flex-direction:column;gap:8px}
+  .nav button{text-align:left;padding:12px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);font-size:15px}
+  .nav button.active{background:var(--panel2);border-color:var(--line);color:var(--accent);font-weight:700}
+  .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+  .main{flex:1;min-width:0;padding:26px;max-width:1200px;margin:0 auto;width:100%}
+  .main h2{margin:0 0 6px;font-size:26px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:20px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .stat b{font-size:32px;display:block}.stat span{color:var(--muted);font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+  .toolbar input,.toolbar select{width:auto;flex:1;min-width:160px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .tabs button{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+  .tabs button.active{background:var(--accent);color:#1e1e28;font-weight:700;border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .thumb{aspect-ratio:16/10;background:#111;display:flex;align-items:center;justify-content:center;color:var(--muted);overflow:hidden}
+  .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+  .item-body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .badge{align-self:flex-start;font-size:12px;font-weight:700;color:#1e1e28;background:var(--accent);border-radius:999px;padding:3px 9px}
+  .item-title{font-weight:700;line-height:1.35;word-break:break-word}
+  .meta{color:var(--muted);font-size:13px;line-height:1.5}
+  .actions{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+  .recent{display:flex;flex-direction:column;gap:10px}
+  .recent-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  #status,#uploadStatus,#editStatus{white-space:pre-wrap;font-size:14px;line-height:1.5;margin-top:14px}
+  .ok{color:var(--ok)}.err{color:#ff9a9a}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:18px;z-index:50}
+  .modal-card{width:100%;max-width:620px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:auto}
+  .modal-card h3{margin:0 0 4px;font-size:22px}
+  .preview{width:100%;max-height:260px;object-fit:cover;border-radius:12px;background:#111;margin-top:12px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:820px){
+    .app{flex-direction:column}.sidebar{width:100%;flex:none;height:auto;position:static;padding:16px}
+    .nav{flex-direction:row;flex-wrap:wrap}.nav button{flex:1;text-align:center;padding:11px 8px}
+    .side-foot{flex-direction:row;margin-top:14px}.side-foot .btn{flex:1}
+    .main{padding:18px 14px 40px}.row2{grid-template-columns:1fr}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Kalpolo Admin</h1>
-  <p class="sub">Upload dari HP, web otomatis update. Pilih tujuan, upload, selesai. Nggak perlu edit HTML lagi.</p>
 
-  <div id="configWarn" class="card warn hidden">
-    Konfigurasi Supabase belum diisi. Buka file <b>admin.html</b> ini, ganti
-    <code>GANTI_DENGAN_SUPABASE_URL</code> dan <code>GANTI_DENGAN_ANON_KEY</code>
-    dengan Project URL + publishable key (sb_publishable_...) atau anon public key lama dari dashboard Supabase lu.
-    Jangan pernah isi secret key (sb_secret_...) / service_role key di sini.
-  </div>
-
-  <!-- LOGIN -->
-  <section id="loginCard" class="card">
+<!-- LOGIN -->
+<section id="loginView" class="login-wrap hidden">
+  <div class="login-card">
+    <h1>Kalpolo <span style="color:var(--accent)">Admin</span></h1>
+    <p class="sub">Dashboard buat ngelola frontend haikalylstnsyh.xyz: upload, edit, hapus, dan atur urutan gambar, video, sama kartu code dari HP.</p>
     <label for="email">Email admin</label>
     <input id="email" type="email" autocomplete="username" placeholder="email@lu.com">
     <label for="password">Password admin</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="Password akun admin Supabase">
-    <button id="loginBtn" type="button">Login</button>
-    <p><small>Akun ini dibikin di Supabase: Authentication &rarr; Users &rarr; Add user. Password jangan dikirim ke chat.</small></p>
-  </section>
-
-  <!-- UPLOAD -->
-  <section id="uploadCard" class="card hidden">
-    <p class="sub" id="whoami"></p>
-
-    <label for="section">Tujuan upload</label>
-    <select id="section">
-      <option value="g-random">G-Random — Gambar</option>
-      <option value="v-random">V-Random — Video</option>
-      <option value="code">Code — kartu halaman 1</option>
-      <option value="code-2">Code-2 — kartu halaman 2</option>
-    </select>
-
-    <label for="title">Judul (buat code wajib, gambar/video boleh kosong)</label>
-    <input id="title" type="text" placeholder="Mis. Game Tetris V.3">
-
-    <div id="codeFields" class="hidden">
-      <label for="description">Deskripsi singkat</label>
-      <textarea id="description" placeholder="Mis. Game Tetris sederhana"></textarea>
-      <label for="demoUrl">Demo URL</label>
-      <input id="demoUrl" type="url" placeholder="https://kallpolo.github.io/Tetris/">
-      <label for="githubUrl">GitHub URL</label>
-      <input id="githubUrl" type="url" placeholder="https://github.com/Kallpolo/Tetris">
-    </div>
-
-    <label for="mediaFile" id="mediaLabel">File gambar</label>
-    <input id="mediaFile" type="file" accept="image/*">
-
-    <div id="thumbWrap" class="hidden">
-      <label for="thumbFile">Thumbnail video (gambar, boleh kosong)</label>
-      <input id="thumbFile" type="file" accept="image/*">
-    </div>
-
-    <label for="sortOrder">Urutan tampil (angka kecil duluan, boleh kosong)</label>
-    <input id="sortOrder" type="number" inputmode="numeric" placeholder="0">
-
-    <button id="uploadBtn" type="button">Upload &amp; Simpan</button>
-    <button id="logoutBtn" type="button" class="ghost">Logout</button>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password akun admin">
+    <button id="loginBtn" class="btn block" type="button">Login ke Dashboard</button>
     <div id="status" role="status" aria-live="polite"></div>
-  </section>
-</main>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">Kalpolo <span>Admin</span></div>
+    <div class="who" id="whoami"></div>
+    <nav class="nav">
+      <button type="button" data-view="overview" class="active">Dashboard</button>
+      <button type="button" data-view="items">Semua Konten</button>
+      <button type="button" data-view="upload">Upload Baru</button>
+    </nav>
+    <div class="side-foot">
+      <a class="btn ghost small" href="g-r.html" target="_blank" rel="noopener">Lihat Website</a>
+      <button id="logoutBtn" class="btn danger small" type="button">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- OVERVIEW -->
+    <section id="view-overview">
+      <h2>Dashboard</h2>
+      <p class="sub">Semua konten di bawah ini tampil di frontend. Edit atau hapus dari sini, website langsung berubah setelah di-refresh.</p>
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <h3 style="margin-top:0">Preview Frontend</h3>
+        <p class="sub">Buka halaman aslinya buat lihat hasil edit lu.</p>
+        <div class="links">
+          <a class="btn ghost small" href="g-r.html" target="_blank" rel="noopener">G-RANDOM</a>
+          <a class="btn ghost small" href="v-r.html" target="_blank" rel="noopener">V-RANDOM</a>
+          <a class="btn ghost small" href="code.html" target="_blank" rel="noopener">CODE</a>
+          <a class="btn ghost small" href="code-2.html" target="_blank" rel="noopener">CODE-2</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Upload Terakhir</h3>
+        <div class="recent" id="recent"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Catatan Plan Gratis</h3>
+        <p class="sub">Supabase Free: storage 1 GB, transfer 5 GB, project bisa paused kalau seminggu nggak ada aktivitas. Video kompres dulu, target di bawah 10-20 MB, maksimal 50 MB per file.</p>
+      </div>
+    </section>
+
+    <!-- ITEMS -->
+    <section id="view-items" class="hidden">
+      <h2>Semua Konten</h2>
+      <p class="sub">Cari, edit judul/deskripsi/link/urutan, ganti file, pindah section, atau hapus item. Urutan tampil: angka kecil duluan.</p>
+      <div class="tabs" id="sectionTabs">
+        <button type="button" data-section="all" class="active">Semua</button>
+        <button type="button" data-section="g-random">G-RANDOM</button>
+        <button type="button" data-section="v-random">V-RANDOM</button>
+        <button type="button" data-section="code">CODE</button>
+        <button type="button" data-section="code-2">CODE-2</button>
+      </div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Cari judul...">
+        <button id="refreshBtn" class="btn ghost" type="button">Refresh Data</button>
+      </div>
+      <div id="itemsStatus" class="sub"></div>
+      <div class="grid" id="itemsGrid"></div>
+    </section>
+
+    <!-- UPLOAD -->
+    <section id="view-upload" class="hidden">
+      <h2>Upload Baru</h2>
+      <p class="sub">Pilih tujuan, upload file, item langsung masuk frontend tanpa edit HTML.</p>
+      <div class="card">
+        <label for="upSection">Tujuan upload</label>
+        <select id="upSection">
+          <option value="g-random">G-RANDOM — Gambar</option>
+          <option value="v-random">V-RANDOM — Video</option>
+          <option value="code">CODE — kartu halaman 1</option>
+          <option value="code-2">CODE-2 — kartu halaman 2</option>
+        </select>
+        <label for="upTitle">Judul (code wajib, gambar/video boleh kosong)</label>
+        <input id="upTitle" type="text" placeholder="Mis. Game Tetris V.3">
+        <div id="upCodeFields" class="hidden">
+          <label for="upDescription">Deskripsi singkat</label>
+          <textarea id="upDescription" placeholder="Mis. Game Tetris sederhana"></textarea>
+          <div class="row2">
+            <div><label for="upDemo">Demo URL</label><input id="upDemo" type="url" placeholder="https://kallpolo.github.io/Tetris/"></div>
+            <div><label for="upGithub">GitHub URL</label><input id="upGithub" type="url" placeholder="https://github.com/Kallpolo/Tetris"></div>
+          </div>
+        </div>
+        <label for="upMedia" id="upMediaLabel">File gambar</label>
+        <input id="upMedia" type="file" accept="image/*">
+        <div id="upThumbWrap" class="hidden">
+          <label for="upThumb">Thumbnail video (gambar, boleh kosong)</label>
+          <input id="upThumb" type="file" accept="image/*">
+        </div>
+        <label for="upSort">Urutan tampil (0 = paling depan)</label>
+        <input id="upSort" type="number" inputmode="numeric" value="0">
+        <button id="uploadBtn" class="btn block" type="button">Upload &amp; Simpan</button>
+        <div id="uploadStatus" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>Edit Konten</h3>
+    <p class="sub">Perubahan langsung kepakai di frontend setelah disimpan.</p>
+    <div id="editPreview"></div>
+    <label for="edSection">Section / tujuan tampil</label>
+    <select id="edSection">
+      <option value="g-random">G-RANDOM — Gambar</option>
+      <option value="v-random">V-RANDOM — Video</option>
+      <option value="code">CODE — kartu halaman 1</option>
+      <option value="code-2">CODE-2 — kartu halaman 2</option>
+    </select>
+    <label for="edTitle">Judul</label>
+    <input id="edTitle" type="text">
+    <label for="edDescription">Deskripsi</label>
+    <textarea id="edDescription"></textarea>
+    <div class="row2">
+      <div><label for="edDemo">Demo URL</label><input id="edDemo" type="url"></div>
+      <div><label for="edGithub">GitHub URL</label><input id="edGithub" type="url"></div>
+    </div>
+    <div class="row2">
+      <div><label for="edSort">Urutan tampil (kecil duluan)</label><input id="edSort" type="number" inputmode="numeric"></div>
+      <div><label for="edMediaUrl">Media URL</label><input id="edMediaUrl" type="url"></div>
+    </div>
+    <label for="edThumbUrl">Thumbnail URL</label>
+    <input id="edThumbUrl" type="url">
+    <div class="row2">
+      <div><label for="edMediaFile">Ganti file media (boleh kosong)</label><input id="edMediaFile" type="file"></div>
+      <div><label for="edThumbFile">Ganti thumbnail (boleh kosong)</label><input id="edThumbFile" type="file" accept="image/*"></div>
+    </div>
+    <button id="saveEditBtn" class="btn block" type="button">Simpan Perubahan</button>
+    <div class="actions">
+      <button id="cancelEditBtn" class="btn ghost" type="button">Batal</button>
+      <button id="deleteEditBtn" class="btn danger" type="button">Hapus Item Ini</button>
+    </div>
+    <div id="editStatus" role="status" aria-live="polite"></div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  // ============================================================
-  // KONFIGURASI — WAJIB DIGANTI SETELAH DAFTAR SUPABASE GRATIS
-  // Ambil dari: Supabase dashboard -> Project Settings -> API
-  //   SUPABASE_URL      = Project URL
-  //   SUPABASE_ANON_KEY = publishable key (sb_publishable_...) ATAU anon public key lama (boleh di frontend)
-  // JANGAN taruh service_role key / password apa pun di file ini.
-  // ============================================================
   const SUPABASE_URL = "https://zawtjwmjbyuoauxqescl.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inphd3Rqd21qYnl1b2F1eHFlc2NsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjc3MDYsImV4cCI6MjExMjYwMzcwNn0.GaH1vfTaOUyK-OJXnAtm4_Em-UFKaCaQKwkMeOPq6mU";
   const BUCKET = "kalpolo-media";
-
+  const SECTION_LABEL = {"g-random":"G-RANDOM","v-random":"V-RANDOM","code":"CODE","code-2":"CODE-2"};
   const $ = (id) => document.getElementById(id);
-  const configured = !SUPABASE_URL.startsWith("GANTI_") && !SUPABASE_ANON_KEY.startsWith("GANTI_");
-  if (!configured) $("configWarn").classList.remove("hidden");
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let items = [];
+  let currentSection = "all";
+  let editing = null;
 
-  const supabaseClient = configured
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
-
-  function setStatus(text, cls) {
-    const el = $("status");
-    el.textContent = text;
-    el.className = cls || "";
+  function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+  function setText(id,text,cls){const el=$(id);el.textContent=text||"";el.className=cls||"";}
+  function fmtDate(v){try{return new Date(v).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});}catch(e){return v||"";}}
+  function isVideo(item){return item.section==="v-random"||/\.(mp4|webm|mov)(\?|$)/i.test(item.media_url||"");}
+  function previewHtml(item){
+    if(item.thumbnail_url) return '<img src="'+esc(item.thumbnail_url)+'" alt="">';
+    if(isVideo(item)) return '<video src="'+esc(item.media_url)+'" muted preload="metadata" playsinline></video>';
+    if(item.media_url) return '<img src="'+esc(item.media_url)+'" alt="">';
+    return '<span>Tidak ada media</span>';
+  }
+  function storagePath(url){
+    const marker="/storage/v1/object/public/"+BUCKET+"/";
+    const i=String(url||"").indexOf(marker);
+    return i>=0 ? decodeURIComponent(String(url).slice(i+marker.length)) : null;
+  }
+  async function removeStorage(url){
+    const path=storagePath(url);
+    if(path) await client.storage.from(BUCKET).remove([path]);
+  }
+  function safeName(name){return name.toLowerCase().replace(/[^a-z0-9.]+/g,"-").replace(/^-+|-+$/g,"")||"file";}
+  async function uploadToBucket(folder,file){
+    const path=folder+"/"+Date.now()+"-"+safeName(file.name);
+    const {error}=await client.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false});
+    if(error) throw error;
+    return client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
-  function syncSectionUI() {
-    const section = $("section").value;
-    const isCode = section === "code" || section === "code-2";
-    $("codeFields").classList.toggle("hidden", !isCode);
-    $("thumbWrap").classList.toggle("hidden", section !== "v-random");
-    $("mediaLabel").textContent =
-      section === "g-random" ? "File gambar" :
-      section === "v-random" ? "File video (kompres dulu, target di bawah 10-20 MB)" :
-      "Cover kartu code (gambar)";
-    $("mediaFile").accept = section === "v-random" ? "video/*" : "image/*";
+  function showView(name){
+    ["overview","items","upload"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==name));
+    document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+    window.scrollTo({top:0,behavior:"smooth"});
   }
-  $("section").addEventListener("change", syncSectionUI);
-  syncSectionUI();
+  document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 
-  async function refreshAuthUI() {
-    if (!supabaseClient) return;
-    const { data } = await supabaseClient.auth.getSession();
-    const user = data && data.session ? data.session.user : null;
-    $("loginCard").classList.toggle("hidden", !!user);
-    $("uploadCard").classList.toggle("hidden", !user);
-    if (user) $("whoami").textContent = "Login sebagai " + user.email;
+  async function loadItems(){
+    setText("itemsStatus","Memuat konten...");
+    const {data,error}=await client.from("items").select("*").order("section",{ascending:true}).order("sort_order",{ascending:true}).order("created_at",{ascending:true});
+    if(error){setText("itemsStatus","Gagal memuat: "+error.message,"err");return;}
+    items=data||[];
+    renderStats();renderRecent();renderItems();
+    setText("itemsStatus",items.length+" item terdaftar di dashboard.");
   }
+  function countSection(s){return items.filter(i=>i.section===s).length;}
+  function renderStats(){
+    const cards=[["Total Konten",items.length],["G-RANDOM",countSection("g-random")],["V-RANDOM",countSection("v-random")],["CODE",countSection("code")],["CODE-2",countSection("code-2")]];
+    $("stats").innerHTML=cards.map(c=>'<div class="stat"><b>'+c[1]+'</b><span>'+c[0]+'</span></div>').join("");
+  }
+  function renderRecent(){
+    const recent=[...items].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,6);
+    $("recent").innerHTML=recent.length?recent.map(i=>'<div class="recent-row"><div><b>'+esc(i.title||"(tanpa judul)")+'</b><div class="meta">'+esc(SECTION_LABEL[i.section]||i.section)+'</div></div><div class="meta">'+esc(fmtDate(i.created_at))+'</div></div>').join(""):'<p class="sub">Belum ada konten.</p>';
+  }
+  function renderItems(){
+    const q=$("search").value.trim().toLowerCase();
+    const list=items.filter(i=>(currentSection==="all"||i.section===currentSection)&&(!q||String(i.title||"").toLowerCase().includes(q)||String(i.description||"").toLowerCase().includes(q)));
+    $("itemsGrid").innerHTML=list.length?list.map(i=>
+      '<article class="item"><div class="thumb">'+previewHtml(i)+'</div><div class="item-body">'+
+      '<span class="badge">'+esc(SECTION_LABEL[i.section]||i.section)+'</span>'+
+      '<div class="item-title">'+esc(i.title||"(tanpa judul)")+'</div>'+
+      (i.description?'<div class="meta">'+esc(i.description)+'</div>':'')+
+      '<div class="meta">Urutan: '+esc(i.sort_order)+' · '+esc(fmtDate(i.created_at))+'</div>'+
+      '<div class="actions"><button class="btn small" type="button" data-edit="'+esc(i.id)+'">Edit</button>'+
+      '<a class="btn ghost small" href="'+esc(i.media_url||"#")+'" target="_blank" rel="noopener">Lihat File</a>'+
+      '<button class="btn danger small" type="button" data-delete="'+esc(i.id)+'">Hapus</button></div>'+
+      '</div></article>').join(""):'<p class="sub">Tidak ada item yang cocok.</p>';
+    document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.edit)));
+    document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteItem(b.dataset.delete)));
+  }
+  $("sectionTabs").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-section]");if(!b)return;
+    currentSection=b.dataset.section;
+    document.querySelectorAll("#sectionTabs button").forEach(x=>x.classList.toggle("active",x===b));
+    renderItems();
+  });
+  $("search").addEventListener("input",renderItems);
+  $("refreshBtn").addEventListener("click",loadItems);
 
-  $("loginBtn").addEventListener("click", async () => {
-    if (!supabaseClient) { alert("Isi konfigurasi Supabase dulu di file admin.html."); return; }
-    $("loginBtn").disabled = true;
-    const { error } = await supabaseClient.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
-    $("loginBtn").disabled = false;
-    if (error) { alert("Login gagal: " + error.message); return; }
-    $("password").value = "";
-    await refreshAuthUI();
+  function openEdit(id){
+    editing=items.find(i=>String(i.id)===String(id));if(!editing)return;
+    $("edSection").value=editing.section;$("edTitle").value=editing.title||"";
+    $("edDescription").value=editing.description||"";$("edDemo").value=editing.demo_url||"";
+    $("edGithub").value=editing.github_url||"";$("edSort").value=editing.sort_order||0;
+    $("edMediaUrl").value=editing.media_url||"";$("edThumbUrl").value=editing.thumbnail_url||"";
+    $("edMediaFile").value="";$("edThumbFile").value="";
+    $("editPreview").innerHTML=isVideo(editing)&&!editing.thumbnail_url
+      ?'<video class="preview" src="'+esc(editing.media_url)+'" controls muted playsinline></video>'
+      :'<img class="preview" src="'+esc(editing.thumbnail_url||editing.media_url||"")+'" alt="">';
+    setText("editStatus","");
+    $("editModal").classList.remove("hidden");
+  }
+  function closeEdit(){editing=null;$("editModal").classList.add("hidden");}
+  $("cancelEditBtn").addEventListener("click",closeEdit);
+  $("editModal").addEventListener("click",e=>{if(e.target===$("editModal"))closeEdit();});
+
+  $("saveEditBtn").addEventListener("click",async()=>{
+    if(!editing)return;
+    const section=$("edSection").value;
+    const mediaFile=$("edMediaFile").files[0];
+    const thumbFile=$("edThumbFile").files[0];
+    if(section==="v-random"&&mediaFile&&mediaFile.size>50*1024*1024){setText("editStatus","Video di atas 50 MB, kompres dulu ya.","err");return;}
+    $("saveEditBtn").disabled=true;
+    try{
+      let mediaUrl=$("edMediaUrl").value.trim()||null;
+      let thumbUrl=$("edThumbUrl").value.trim()||null;
+      if(mediaFile){setText("editStatus","Upload file media baru...");const old=editing.media_url;mediaUrl=await uploadToBucket(section,mediaFile);if(old&&old!==mediaUrl)await removeStorage(old);}
+      if(thumbFile){setText("editStatus","Upload thumbnail baru...");const old=editing.thumbnail_url;thumbUrl=await uploadToBucket("thumbnails",thumbFile);if(old&&old!==thumbUrl)await removeStorage(old);}
+      setText("editStatus","Menyimpan perubahan...");
+      const row={section,title:$("edTitle").value.trim()||null,description:$("edDescription").value.trim()||null,
+        demo_url:$("edDemo").value.trim()||null,github_url:$("edGithub").value.trim()||null,
+        sort_order:parseInt($("edSort").value,10)||0,media_url:mediaUrl,thumbnail_url:thumbUrl};
+      const {error}=await client.from("items").update(row).eq("id",editing.id);
+      if(error)throw error;
+      closeEdit();await loadItems();showView("items");
+    }catch(err){setText("editStatus","Gagal: "+(err.message||err),"err");}
+    finally{$("saveEditBtn").disabled=false;}
   });
 
-  $("logoutBtn").addEventListener("click", async () => {
-    if (supabaseClient) await supabaseClient.auth.signOut();
-    await refreshAuthUI();
+  async function deleteItem(id){
+    const item=items.find(i=>String(i.id)===String(id));if(!item)return;
+    if(!confirm('Hapus "'+(item.title||"item ini")+'" dari frontend? Tindakan ini tidak bisa dibatalkan.'))return;
+    const {error}=await client.from("items").delete().eq("id",item.id);
+    if(error){alert("Gagal hapus: "+error.message);return;}
+    await removeStorage(item.media_url);await removeStorage(item.thumbnail_url);
+    if(editing&&String(editing.id)===String(id))closeEdit();
+    await loadItems();
+  }
+  $("deleteEditBtn").addEventListener("click",()=>{if(editing)deleteItem(editing.id);});
+
+  function syncUploadUI(){
+    const s=$("upSection").value;const code=s==="code"||s==="code-2";
+    $("upCodeFields").classList.toggle("hidden",!code);
+    $("upThumbWrap").classList.toggle("hidden",s!=="v-random");
+    $("upMediaLabel").textContent=s==="g-random"?"File gambar":s==="v-random"?"File video (kompres dulu, target di bawah 10-20 MB)":"Cover kartu code (gambar)";
+    $("upMedia").accept=s==="v-random"?"video/*":"image/*";
+  }
+  $("upSection").addEventListener("change",syncUploadUI);syncUploadUI();
+
+  $("uploadBtn").addEventListener("click",async()=>{
+    const section=$("upSection").value;const code=section==="code"||section==="code-2";
+    const mediaFile=$("upMedia").files[0];const thumbFile=$("upThumb").files[0];
+    const title=$("upTitle").value.trim();
+    if(!mediaFile){setText("uploadStatus","Pilih file-nya dulu ya.","err");return;}
+    if(code&&!title){setText("uploadStatus","Kartu code butuh judul.","err");return;}
+    if(section==="v-random"&&mediaFile.size>50*1024*1024){setText("uploadStatus","Video di atas 50 MB. Kompres dulu ya.","err");return;}
+    $("uploadBtn").disabled=true;
+    try{
+      setText("uploadStatus","Upload file ke storage...");
+      const mediaUrl=await uploadToBucket(section,mediaFile);
+      let thumbUrl=null;
+      if(thumbFile){setText("uploadStatus","Upload thumbnail...");thumbUrl=await uploadToBucket("thumbnails",thumbFile);}
+      setText("uploadStatus","Simpan data ke database...");
+      const row={section,title:title||null,description:code?($("upDescription").value.trim()||null):null,
+        media_url:mediaUrl,thumbnail_url:thumbUrl,demo_url:code?($("upDemo").value.trim()||null):null,
+        github_url:code?($("upGithub").value.trim()||null):null,sort_order:parseInt($("upSort").value,10)||0};
+      const {error}=await client.from("items").insert(row);
+      if(error)throw error;
+      setText("uploadStatus","Berhasil! Item sudah masuk "+(SECTION_LABEL[section]||section)+". Refresh halaman frontend buat lihat hasilnya.","ok");
+      $("upMedia").value="";$("upThumb").value="";$("upTitle").value="";
+      await loadItems();
+    }catch(err){setText("uploadStatus","Gagal: "+(err.message||err),"err");}
+    finally{$("uploadBtn").disabled=false;}
   });
 
-  function safeName(name) {
-    return name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "") || "file";
+  async function refreshAuth(){
+    const {data}=await client.auth.getSession();
+    const user=data&&data.session?data.session.user:null;
+    $("loginView").classList.toggle("hidden",!!user);
+    $("appView").classList.toggle("hidden",!user);
+    if(user){$("whoami").textContent="Login sebagai "+user.email;await loadItems();}
   }
-
-  async function uploadToBucket(folder, file) {
-    const path = folder + "/" + Date.now() + "-" + safeName(file.name);
-    const { error } = await supabaseClient.storage.from(BUCKET).upload(path, file, {
-      cacheControl: "3600",
-      upsert: false
-    });
-    if (error) throw error;
-    const { data } = supabaseClient.storage.from(BUCKET).getPublicUrl(path);
-    return data.publicUrl;
-  }
-
-  $("uploadBtn").addEventListener("click", async () => {
-    if (!supabaseClient) { setStatus("Konfigurasi Supabase belum diisi.", "err"); return; }
-    const section = $("section").value;
-    const isCode = section === "code" || section === "code-2";
-    const mediaFile = $("mediaFile").files[0];
-    const thumbFile = $("thumbFile").files[0];
-    const title = $("title").value.trim();
-
-    if (!mediaFile) { setStatus("Pilih file-nya dulu ya.", "err"); return; }
-    if (isCode && !title) { setStatus("Kartu code butuh judul.", "err"); return; }
-    if (section === "v-random" && mediaFile.size > 50 * 1024 * 1024) {
-      setStatus("Video ini di atas 50 MB. Kompres dulu ya, storage gratis cepet penuh kalau video gede-gede.", "err");
-      return;
-    }
-
-    $("uploadBtn").disabled = true;
-    try {
-      setStatus("Upload file ke storage...");
-      const mediaUrl = await uploadToBucket(section, mediaFile);
-      let thumbnailUrl = null;
-      if (thumbFile) {
-        setStatus("Upload thumbnail...");
-        thumbnailUrl = await uploadToBucket("thumbnails", thumbFile);
-      }
-      setStatus("Simpan data ke database...");
-      const row = {
-        section: section,
-        title: title || null,
-        description: isCode ? ($("description").value.trim() || null) : null,
-        media_url: mediaUrl,
-        thumbnail_url: thumbnailUrl,
-        demo_url: isCode ? ($("demoUrl").value.trim() || null) : null,
-        github_url: isCode ? ($("githubUrl").value.trim() || null) : null,
-        sort_order: parseInt($("sortOrder").value, 10) || 0
-      };
-      const { error } = await supabaseClient.from("items").insert(row);
-      if (error) throw error;
-      setStatus("Berhasil! Item baru sudah tersimpan ke section " + section + ". Refresh halaman web lu buat lihat hasilnya.", "ok");
-      $("mediaFile").value = "";
-      $("thumbFile").value = "";
-    } catch (err) {
-      setStatus("Gagal: " + (err && err.message ? err.message : String(err)), "err");
-    } finally {
-      $("uploadBtn").disabled = false;
-    }
+  $("loginBtn").addEventListener("click",async()=>{
+    $("loginBtn").disabled=true;setText("status","Login...");
+    const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    $("loginBtn").disabled=false;
+    if(error){setText("status","Login gagal: "+error.message,"err");return;}
+    $("password").value="";setText("status","");
+    await refreshAuth();
   });
-
-  refreshAuthUI();
+  $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
+  $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();items=[];await refreshAuth();});
+  refreshAuth();
 </script>
 </body>
 </html>
