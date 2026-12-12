@@ -389,6 +389,25 @@
           <div><label for="feYoutubeUrl">YouTube URL</label><input id="feYoutubeUrl" type="url"></div>
         </div>
         
+        
+        <h3 style="margin:24px 0 4px">Halaman Contact</h3>
+        <p class="sub">Atur judul, teks form, dan tombol di halaman Contact. Negara, kota, email, dan sosial media diatur di kolom atas.</p>
+        <div class="row2">
+          <div><label for="feContactHeading">Judul info kontak</label><input id="feContactHeading" type="text" placeholder="Contact information"></div>
+          <div><label for="feContactFormHeading">Judul form</label><input id="feContactFormHeading" type="text" placeholder="Get in touch"></div>
+        </div>
+        <div class="row2">
+          <div><label for="feContactButton">Teks tombol kirim</label><input id="feContactButton" type="text" placeholder="Kirim"></div>
+          <div><label for="feContactWhatsapp">WhatsApp (nomor atau link, kosongkan kalau tidak mau tampil)</label><input id="feContactWhatsapp" type="text" placeholder="62812xxxxxxx"></div>
+        </div>
+        <div class="row2">
+          <div><label for="fePhName">Placeholder nama</label><input id="fePhName" type="text" placeholder="Nama"></div>
+          <div><label for="fePhEmail">Placeholder email</label><input id="fePhEmail" type="text" placeholder="Email"></div>
+        </div>
+        <div class="row2">
+          <div><label for="fePhSubject">Placeholder subjek</label><input id="fePhSubject" type="text" placeholder="Subjek"></div>
+          <div><label for="fePhMessage">Placeholder pesan</label><input id="fePhMessage" type="text" placeholder="Pesan"></div>
+        </div>
         <h3 style="margin:24px 0 4px">Live2D</h3>
         <p class="sub">Atur ukuran karakter Live2D di pojok website. Di HP pakai ukuran mobile biar nggak makan setengah layar. Tinggi menyesuaikan otomatis.</p>
         <div class="switch-row"><input id="feLive2dEnabled" type="checkbox" checked><label for="feLive2dEnabled" style="margin:0">Live2D aktif</label></div>
@@ -873,6 +892,14 @@
     $("feGithubUrl").value=frontendSettings.github_url||"";
     $("feFacebookUrl").value=frontendSettings.facebook_url||"";
     $("feYoutubeUrl").value=frontendSettings.youtube_url||"";
+    $("feContactHeading").value=frontendSettings.contact_heading||"";
+    $("feContactFormHeading").value=frontendSettings.contact_form_heading||"";
+    $("feContactButton").value=frontendSettings.contact_button||"";
+    $("feContactWhatsapp").value=frontendSettings.contact_whatsapp||"";
+    $("fePhName").value=frontendSettings.contact_ph_name||"";
+    $("fePhEmail").value=frontendSettings.contact_ph_email||"";
+    $("fePhSubject").value=frontendSettings.contact_ph_subject||"";
+    $("fePhMessage").value=frontendSettings.contact_ph_message||"";
     $("feLive2dEnabled").checked=frontendSettings.live2d_enabled!==false;
     $("feLive2dWidth").value=frontendSettings.live2d_width||180;
     $("feLive2dMobileWidth").value=frontendSettings.live2d_mobile_width||110;
@@ -954,7 +981,15 @@
       live2d_enabled:$("feLive2dEnabled").checked,
       live2d_width:parseInt($("feLive2dWidth").value,10)||180,
       live2d_mobile_width:parseInt($("feLive2dMobileWidth").value,10)||110,
-      live2d_position:$("feLive2dPosition").value
+      live2d_position:$("feLive2dPosition").value,
+      contact_heading:$("feContactHeading").value.trim(),
+      contact_form_heading:$("feContactFormHeading").value.trim(),
+      contact_button:$("feContactButton").value.trim(),
+      contact_whatsapp:$("feContactWhatsapp").value.trim(),
+      contact_ph_name:$("fePhName").value.trim(),
+      contact_ph_email:$("fePhEmail").value.trim(),
+      contact_ph_subject:$("fePhSubject").value.trim(),
+      contact_ph_message:$("fePhMessage").value.trim()
     };
     await saveSetting("frontend_settings",frontendSettings,"frontendStatus","Frontend diperbarui. Refresh website buat lihat hasilnya.");
   });
