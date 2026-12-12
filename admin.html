@@ -181,7 +181,7 @@
         <div id="upLinkWrap" class="hidden">
           <label for="upLink">Link file gambar/video</label>
           <input id="upLink" type="url" placeholder="https://.../gambar.jpg atau https://.../video.mp4">
-          <p class="sub">Paste link file langsungnya ya, yang berakhiran .jpg/.png/.webp/.gif atau .mp4/.webm, atau link CDN gambar dari Google/sosmed. Link YouTube bisa langsung paste buat V-RANDOM. Link halaman postingan Instagram/TikTok bukan file langsung, jadi nggak bisa diambil otomatis. Dashboard bakal coba download lalu simpan ke storage lu; kalau sumbernya ngeblokir download, link-nya disimpan langsung.</p>
+          <p class="sub">Paste link file langsungnya ya, yang berakhiran .jpg/.png/.webp/.gif atau .mp4/.webm, atau link CDN gambar dari Google/sosmed. Link YouTube bisa langsung paste buat V-RANDOM. Link postingan Instagram/TikTok juga bisa paste, nanti tampil sebagai embed resmi platform-nya (postingannya harus publik), bukan file yang didownload. Dashboard bakal coba download lalu simpan ke storage lu; kalau sumbernya ngeblokir download, link-nya disimpan langsung.</p>
           <label for="upThumbLink">Link thumbnail (khusus video, boleh kosong)</label>
           <input id="upThumbLink" type="url" placeholder="https://.../thumbnail.jpg">
           <div id="upLinkPreview"></div>
@@ -416,6 +416,18 @@
     const m=String(url||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
     return m?m[1]:null;
   }
+  function socialEmbed(url){
+    const u=String(url||"");
+    let m=u.match(/instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/i);
+    if(m)return {platform:"Instagram",mediaUrl:"https://www.instagram.com/"+m[1].toLowerCase()+"/"+m[2]+"/embed/"};
+    m=u.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/i)||u.match(/tiktok\.com\/embed\/v2\/(\d+)/i);
+    if(m)return {platform:"TikTok",mediaUrl:"https://www.tiktok.com/embed/v2/"+m[1],postUrl:u};
+    return null;
+  }
+  function socialThumb(label){
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2b3a"/><stop offset="1" stop-color="#111118"/></linearGradient></defs><rect width="640" height="640" fill="url(#g)"/><circle cx="320" cy="280" r="70" fill="none" stroke="#ffc107" stroke-width="10"/><path d="M300 240 L370 280 L300 320 Z" fill="#ffc107"/><text x="320" y="430" font-family="Arial" font-size="42" fill="#ffffff" text-anchor="middle">'+label+'</text><text x="320" y="480" font-family="Arial" font-size="26" fill="#bbbbbb" text-anchor="middle">klik buat lihat postingan</text></svg>';
+    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  }
   function isPostLink(url){
     return /(instagram\.com\/(p|reel|tv)\/|tiktok\.com\/@[^/]+\/video\/|youtube\.com\/watch|youtu\.be\/|facebook\.com\/.*\/videos\/|x\.com\/.*\/status\/|twitter\.com\/.*\/status\/)/i.test(url||"");
   }
@@ -424,7 +436,9 @@
     if(!url){box.innerHTML="";return;}
     const yt=youtubeId(url);
     if(yt){box.innerHTML='<img class="preview" src="https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg" alt="Preview YouTube"><p class="sub">Link YouTube terdeteksi. Video-nya bakal tampil sebagai embed di V-RANDOM, thumbnail otomatis dari YouTube.</p>';return;}
-    if(isPostLink(url)){box.innerHTML='<p class="sub" style="color:#ff9a9a">Ini link halaman postingan, bukan file langsung. Buka postingannya, salin link file gambar/video-nya, atau download dulu lalu upload file-nya.</p>';return;}
+    const social=socialEmbed(url);
+    if(social){box.innerHTML='<iframe class="preview" src="'+esc(social.mediaUrl)+'" style="height:480px;border:0" loading="lazy" allowfullscreen></iframe><p class="sub">Link postingan '+social.platform+' terdeteksi. Postingannya bakal tampil sebagai embed resmi '+social.platform+' di website lu, bukan file yang didownload. Postingannya harus publik ya.</p>';return;}
+    if(isPostLink(url)){box.innerHTML='<p class="sub" style="color:#ff9a9a">Link postingan ini belum didukung embed-nya. Salin link file gambar/video-nya, atau download dulu lalu upload file-nya.</p>';return;}
     const kind=linkKind(url);
     if(kind==="video"||$("upSection").value==="v-random")box.innerHTML='<video class="preview" src="'+esc(url)+'" controls muted playsinline preload="metadata"></video>';
     else box.innerHTML='<img class="preview" src="'+esc(url)+'" alt="Preview link" onerror="this.outerHTML=\'<p class=&quot;sub&quot; style=&quot;color:#ff9a9a&quot;>Preview gagal dimuat. Link-nya mungkin bukan file gambar langsung atau diblokir sumbernya.</p>\'">';
@@ -471,7 +485,9 @@
       if(!/^https?:\/\//i.test(link)){setText("uploadStatus","Paste link file yang valid dulu ya, mulai https://","err");return;}
       const ytId=youtubeId(link);
       if(ytId&&section!=="v-random"){setText("uploadStatus","Link YouTube cuma bisa masuk V-RANDOM. Ganti tujuan upload-nya ya.","err");return;}
-      if(!ytId&&isPostLink(link)){setText("uploadStatus","Itu link halaman postingan, bukan file langsung. Salin link file gambar/video-nya, atau download dulu lalu upload file-nya.","err");return;}
+      const social=socialEmbed(link);
+      if(social&&code){setText("uploadStatus","Link postingan "+social.platform+" cuma bisa masuk G-RANDOM atau V-RANDOM, bukan kartu CODE.","err");return;}
+      if(!ytId&&!social&&isPostLink(link)){setText("uploadStatus","Link postingan itu belum didukung embed-nya. Salin link file gambar/video-nya, atau download dulu lalu upload file-nya.","err");return;}
       const kind=linkKind(link);
       if(section==="v-random"&&kind==="image"){setText("uploadStatus","Link itu file gambar, tapi tujuannya V-RANDOM. Ganti tujuan atau link video-nya.","err");return;}
       if(section!=="v-random"&&kind==="video"){setText("uploadStatus","Link itu file video, tapi tujuannya bukan V-RANDOM. Ganti tujuan atau link gambar-nya.","err");return;}
@@ -487,6 +503,18 @@
         setText("uploadStatus","Upload file ke storage...");
         mediaUrl=await uploadToBucket(section,mediaFile);
         if(thumbFile){setText("uploadStatus","Upload thumbnail...");thumbUrl=await uploadToBucket("thumbnails",thumbFile);}
+      }else if(socialEmbed(link)){
+        const social=socialEmbed(link);
+        mediaUrl=social.mediaUrl;
+        thumbUrl=thumbLink||socialThumb(social.platform);
+        if(social.platform==="TikTok"&&!thumbLink){
+          try{
+            const r=await fetch("https://www.tiktok.com/oembed?url="+encodeURIComponent(link));
+            if(r.ok){const j=await r.json();if(j.thumbnail_url)thumbUrl=j.thumbnail_url;if(!title&&j.title)title=j.title;}
+          }catch(e){}
+        }
+        if(!title)title="Postingan "+social.platform;
+        note=" Postingan "+social.platform+" tampil sebagai embed resmi, jadi file-nya nggak didownload dan storage lu nggak kepakai. Kalau postingannya dihapus atau diprivat, embed-nya ikut hilang.";
       }else if(youtubeId(link)){
         const ytId=youtubeId(link);
         mediaUrl="https://www.youtube.com/watch?v="+ytId;
