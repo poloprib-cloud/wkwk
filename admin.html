@@ -404,9 +404,9 @@
         
 
         
-        <label for="feContactDestEmail">Email admin (info, pesan Contact masuk ke dashboard + notif push)</label>
+        <label for="feContactDestEmail">Email tujuan form Contact (pesan pengunjung masuk ke email ini)</label>
         <input id="feContactDestEmail" type="email" placeholder="haikal@kallpolo.xyz">
-        <p class="sub">Form Contact sekarang backend bawaan: pesan masuk ke menu Pesan Contact di dashboard dan HP lu dapat notif push. Nggak pakai FormSubmit lagi, jadi ganti domain pun tetap jalan.</p>
+        <p class="sub">Pesan Contact dikirim langsung ke email tujuan di atas, salinannya masuk ke menu Pesan Contact di dashboard, dan HP lu dapat notif push.</p>
         <label for="feSiteUrl">URL website (buat referensi, bebas ganti kalau domain berubah)</label>
         <input id="feSiteUrl" type="url" placeholder="https://haikalylstnsyh.xyz">
         <label for="feContactSuccess">Teks setelah pesan terkirim</label>
@@ -540,7 +540,7 @@
   }
 
   function showView(name){
-    ["overview","items","upload","chat","templates","frontend"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==name));
+    ["overview","items","upload","chat","contact","templates","frontend"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==name));
     document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
     window.scrollTo({top:0,behavior:"smooth"});
   }
