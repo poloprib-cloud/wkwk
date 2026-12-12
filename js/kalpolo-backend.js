@@ -77,7 +77,7 @@
         var title = escapeHtml(item.title || "item");
         return (
           '<div class="swiper-slide">' +
-            '<a data-fancybox="gallery" href="' + url + '" class="art-a art-portfolio-item-frame art-horizontal">' +
+            '<a data-fancybox="gallery" data-kalpolo-new="true" href="' + url + '" class="art-a art-portfolio-item-frame art-horizontal">' +
               '<img src="' + url + '" alt="' + title + '">' +
               '<span class="art-item-hover"><i class="fas fa-expand"></i></span>' +
             "</a>" +
@@ -97,7 +97,7 @@
         var title = escapeHtml(item.title || "item");
         return (
           '<div class="art-grid-item logos">' +
-            '<a data-fancybox="gallery" href="' + videoUrl + '" class="art-a art-portfolio-item-frame art-horizontal">' +
+            '<a data-fancybox="gallery" data-kalpolo-new="true" href="' + videoUrl + '" class="art-a art-portfolio-item-frame art-horizontal">' +
               '<img src="' + thumbUrl + '" alt="' + title + '">' +
               '<span class="art-item-hover"><i class="fas fa-expand"></i></span>' +
             "</a>" +
@@ -153,14 +153,29 @@
         ".art-works-slider, .art-blog-slider, .art-testimonial-slider, .swiper-container"
       );
       if (slider && slider.swiper && typeof slider.swiper.update === "function") {
-        slider.swiper.update();
-        if (slider.swiper.pagination) {
-          if (typeof slider.swiper.pagination.render === "function") slider.swiper.pagination.render();
-          if (typeof slider.swiper.pagination.update === "function") slider.swiper.pagination.update();
-        }
-        if (slider.swiper.autoplay && typeof slider.swiper.autoplay.start === "function") {
-          slider.swiper.autoplay.start();
-        }
+        var refreshSwiper = function () {
+          try {
+            if (typeof slider.swiper.updateSize === "function") slider.swiper.updateSize();
+            if (typeof slider.swiper.updateSlides === "function") slider.swiper.updateSlides();
+            slider.swiper.update();
+            if (slider.swiper.pagination) {
+              if (typeof slider.swiper.pagination.render === "function") slider.swiper.pagination.render();
+              if (typeof slider.swiper.pagination.update === "function") slider.swiper.pagination.update();
+            }
+            if (typeof slider.swiper.slideTo === "function") slider.swiper.slideTo(0, 0, false);
+            if (slider.swiper.autoplay && typeof slider.swiper.autoplay.start === "function") {
+              slider.swiper.autoplay.start();
+            }
+          } catch (e) { /* abaikan, retry berikutnya */ }
+        };
+        // Update sekali sekarang, lalu ulangi setelah layout/preloader
+        // benar-benar selesai. Update di tengah preloader bikin Swiper
+        // menghitung lebar slide 0 dan slider-nya runtuh (gambar lama
+        // ikut tidak terlihat walau masih ada di halaman).
+        refreshSwiper();
+        window.requestAnimationFrame(refreshSwiper);
+        window.setTimeout(refreshSwiper, 350);
+        window.setTimeout(refreshSwiper, 1200);
       }
     } catch (e) { /* widget lama tidak ketemu: item tetap tampil di DOM */ }
     try {
@@ -171,7 +186,7 @@
     } catch (e) { /* bukan grid isotope: abaikan */ }
     try {
       if (window.jQuery && window.jQuery.fn && window.jQuery.fn.fancybox) {
-        window.jQuery(container).find('[data-fancybox="gallery"]').fancybox({
+        window.jQuery(container).find('[data-kalpolo-new="true"]').fancybox({
           animationEffect: "zoom-in-out",
           animationDuration: 600,
           transitionDuration: 1200,
@@ -208,9 +223,20 @@
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
+  var started = false;
+  function startOnce() {
+    if (started) return;
+    started = true;
     init();
+  }
+  // Tunggu window load (preloader + script lama selesai) sebelum
+  // menyisipkan item baru. Menyisipkan di tengah preloader membuat
+  // Swiper menghitung layout saat container belum tampil penuh.
+  // Fallback 4 detik kalau ada aset lambat yang menahan event load.
+  if (document.readyState === "complete") {
+    startOnce();
+  } else {
+    window.addEventListener("load", startOnce);
+    window.setTimeout(startOnce, 4000);
   }
 })();
