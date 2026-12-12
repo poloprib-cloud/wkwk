@@ -107,6 +107,17 @@
 .art-content .kp-tool-card{background:#20202a;border-radius:15px;padding:30px;color:#fafafc;box-shadow:0 3px 8px 0 rgba(15,15,20,.2)}
 @media(max-width:768px){.art-content .kp-tool-card{padding:20px 15px}}
 </style>
+<style id="kp-mobile-fix">
+@media(max-width:768px){
+  html,body{overflow-x:hidden!important}
+  img,video,canvas{max-width:100%}
+  .art-banner-title h1{font-size:34px!important;line-height:1.15!important}
+  .art-banner{padding:24px 18px!important}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  td,th{word-break:break-word}
+}
+  .ip-value,.value,[class*=value]{word-break:break-all!important}
+</style>
 </head>
 <body>
   <!-- app -->

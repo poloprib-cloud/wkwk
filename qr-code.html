@@ -521,6 +521,18 @@ body{background:#191923;display:block;min-height:auto}
 .wrapper .type,.wrapper .logo{color:#fafafc}
 @media(max-width:900px){.wrapper>.container{flex-direction:column;padding:20px 15px}.wrapper .container .left,.wrapper .container .right{width:100%}}
 </style>
+<style id="kp-mobile-fix">
+@media(max-width:768px){
+  html,body{overflow-x:hidden!important}
+  img,video,canvas{max-width:100%}
+  .art-banner-title h1{font-size:34px!important;line-height:1.15!important}
+  .art-banner{padding:24px 18px!important}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  td,th{word-break:break-word}
+}
+  .wrapper{flex-direction:column!important;width:100%!important}
+  .wrapper>*{width:100%!important;max-width:100%!important}
+</style>
 </head>
 <body>
   <!-- app -->
