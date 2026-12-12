@@ -392,6 +392,10 @@
         
         <h3 style="margin:24px 0 4px">Halaman Contact</h3>
         <p class="sub">Atur judul, teks form, dan tombol di halaman Contact. Negara, kota, email, dan sosial media diatur di kolom atas.</p>
+        
+        <label for="feContactDestEmail">Email tujuan form Contact (backend, pesan pengunjung masuk ke email ini)</label>
+        <input id="feContactDestEmail" type="email" placeholder="haikal@kallpolo.xyz">
+        <p class="sub">Kalau ganti email tujuan, FormSubmit akan kirim email aktivasi ke email baru itu sekali. Klik link aktivasi di email tersebut biar pesan mulai masuk.</p>
         <div class="row2">
           <div><label for="feContactHeading">Judul info kontak</label><input id="feContactHeading" type="text" placeholder="Contact information"></div>
           <div><label for="feContactFormHeading">Judul form</label><input id="feContactFormHeading" type="text" placeholder="Get in touch"></div>
@@ -892,6 +896,7 @@
     $("feGithubUrl").value=frontendSettings.github_url||"";
     $("feFacebookUrl").value=frontendSettings.facebook_url||"";
     $("feYoutubeUrl").value=frontendSettings.youtube_url||"";
+    $("feContactDestEmail").value=frontendSettings.contact_destination_email||frontendSettings.contact_email||"";
     $("feContactHeading").value=frontendSettings.contact_heading||"";
     $("feContactFormHeading").value=frontendSettings.contact_form_heading||"";
     $("feContactButton").value=frontendSettings.contact_button||"";
@@ -982,6 +987,7 @@
       live2d_width:parseInt($("feLive2dWidth").value,10)||180,
       live2d_mobile_width:parseInt($("feLive2dMobileWidth").value,10)||110,
       live2d_position:$("feLive2dPosition").value,
+      contact_destination_email:$("feContactDestEmail").value.trim(),
       contact_heading:$("feContactHeading").value.trim(),
       contact_form_heading:$("feContactFormHeading").value.trim(),
       contact_button:$("feContactButton").value.trim(),
