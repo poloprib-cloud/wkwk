@@ -304,6 +304,7 @@
         <b>Notifikasi HP (Web Push)</b>
         <p class="sub">Aktifkan sekali di HP lu, nanti ada chat masuk HP langsung bunyi walau dashboard ketutup. Nggak perlu aplikasi pihak ketiga. Di iPhone: buka dashboard di Safari, Tambah ke Layar Utama dulu, buka dari ikonnya, baru aktifkan.</p>
         <button id="pushBtn" class="btn" type="button">Aktifkan Notifikasi HP</button>
+        <button id="pushTestBtn" class="btn ghost" type="button">Tes Notifikasi</button>
         <div id="pushStatus" role="status" aria-live="polite"></div>
       </div>
       <div class="chat-layout">
@@ -783,6 +784,7 @@
     const reg=await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();
+    if(sub){try{await sub.unsubscribe();}catch(e){} sub=null;}
     if(!sub){
       sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
     }
@@ -795,6 +797,18 @@
     $("pushBtn").disabled=true;setText("pushStatus","Mengaktifkan notifikasi...");
     try{await setupPush();}catch(err){setText("pushStatus","Gagal aktifkan notifikasi: "+(err.message||err),"err");}
     finally{$("pushBtn").disabled=false;}
+  });
+
+  $("pushTestBtn").addEventListener("click",async()=>{
+    try{
+      if(!("serviceWorker" in navigator)||!("Notification" in window))throw new Error("Browser ini belum dukung notifikasi web.");
+      const perm=await Notification.requestPermission();
+      if(perm!=="granted")throw new Error("Izin notifikasi belum diizinkan.");
+      const reg=await navigator.serviceWorker.register("sw.js");
+      await navigator.serviceWorker.ready;
+      await reg.showNotification("Tes notif Kalpolo",{body:"Kalau ini muncul, izin notif HP lu beres.",icon:"img/cs-avatar.svg",badge:"img/kp.png",tag:"kalpolo-test"});
+      setText("pushStatus","Notifikasi tes dikirim ke HP ini. Kalau nggak muncul, cek izin notifikasi browser dan mode jangan ganggu.","ok");
+    }catch(err){setText("pushStatus","Tes notif gagal: "+(err.message||err),"err");}
   });
   if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
   setInterval(()=>{const v=$("view-chat");if(v&&!v.classList.contains("hidden")){loadConversations();if(activeConv)openConversation(activeConv.id);}},8000);
