@@ -630,6 +630,14 @@ img,canvas,svg{max-width:100%}
  #waifu-v18-container{left:6px!important;bottom:6px!important}
 }
 </style>
+<style id="kp-qr-v6-css">
+/* v6: klik chip dulu scrollIntoView -> ikut menggeser kontainer scroll template
+   ke samping, konten terpotong kiri + strip menu kanan terlihat di HP asli.
+   Auto-geser dihapus di JS v6; di sini kontainer dikunci anti geser horizontal. */
+#scrollbar,.art-scroll-frame,.scroll-content{overflow-x:clip!important;max-width:100%!important}
+.art-content{max-width:100vw!important}
+.kpqr-types,.kpqr-templates{scroll-behavior:auto!important}
+</style>
 </head>
 <body>
   <!-- app -->
@@ -5754,7 +5762,7 @@ img,canvas,svg{max-width:100%}
   })().default;
 });
   </script>
-  <script src="js/kallpolo-qr-v5.js"></script>
+  <script src="js/kallpolo-qr-v6.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
 <script src="js/kalpolo-live2d.js"></script>
 <script src="js/kalpolo-chat-v3.js"></script>
