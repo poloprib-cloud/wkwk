@@ -417,6 +417,22 @@
           <div><label for="fePhSubject">Placeholder subjek</label><input id="fePhSubject" type="text" placeholder="Subjek"></div>
           <div><label for="fePhMessage">Placeholder pesan</label><input id="fePhMessage" type="text" placeholder="Pesan"></div>
         </div>
+        <h3 style="margin:24px 0 4px">Halaman QR</h3>
+        <p class="sub">Judul, teks pembuka, dan label tombol preset di halaman QR. Kosongkan buat pakai teks bawaan.</p>
+        <label for="feQrTitle">Judul halaman QR</label><input id="feQrTitle" type="text" placeholder="Buat QR Code">
+        <label for="feQrIntro">Teks pembuka</label><input id="feQrIntro" type="text" placeholder="Gratis, tanpa login.">
+        <div class="row2">
+          <div><label for="feQrPresetText">Preset Website</label><input id="feQrPresetText" type="text" placeholder="Website"></div>
+          <div><label for="feQrPresetWifi">Preset WiFi</label><input id="feQrPresetWifi" type="text" placeholder="WiFi Toko"></div>
+        </div>
+        <div class="row2">
+          <div><label for="feQrPresetWhatsapp">Preset WhatsApp</label><input id="feQrPresetWhatsapp" type="text" placeholder="WhatsApp"></div>
+          <div><label for="feQrPresetVcard">Preset Kartu Nama</label><input id="feQrPresetVcard" type="text" placeholder="Kartu Nama"></div>
+        </div>
+        <div class="row2">
+          <div><label for="feQrPresetGeo">Preset Lokasi</label><input id="feQrPresetGeo" type="text" placeholder="Lokasi Toko"></div>
+          <div><label for="feQrPresetPay">Preset Pembayaran</label><input id="feQrPresetPay" type="text" placeholder="Pembayaran"></div>
+        </div>
         <h3 style="margin:24px 0 4px">Live2D</h3>
         <p class="sub">Atur ukuran karakter Live2D di pojok website. Di HP pakai ukuran mobile biar nggak makan setengah layar. Tinggi menyesuaikan otomatis.</p>
         <div class="switch-row"><input id="feLive2dEnabled" type="checkbox" checked><label for="feLive2dEnabled" style="margin:0">Live2D aktif</label></div>
@@ -936,6 +952,14 @@
     $("fePhEmail").value=frontendSettings.contact_ph_email||"";
     $("fePhSubject").value=frontendSettings.contact_ph_subject||"";
     $("fePhMessage").value=frontendSettings.contact_ph_message||"";
+    $("feQrTitle").value=frontendSettings.qr_title||"";
+    $("feQrIntro").value=frontendSettings.qr_intro||"";
+    $("feQrPresetText").value=frontendSettings.qr_preset_text||"";
+    $("feQrPresetWifi").value=frontendSettings.qr_preset_wifi||"";
+    $("feQrPresetWhatsapp").value=frontendSettings.qr_preset_whatsapp||"";
+    $("feQrPresetVcard").value=frontendSettings.qr_preset_vcard||"";
+    $("feQrPresetGeo").value=frontendSettings.qr_preset_geo||"";
+    $("feQrPresetPay").value=frontendSettings.qr_preset_pay||"";
     $("feLive2dEnabled").checked=frontendSettings.live2d_enabled!==false;
     $("feLive2dWidth").value=frontendSettings.live2d_width||180;
     $("feLive2dMobileWidth").value=frontendSettings.live2d_mobile_width||110;
@@ -1005,7 +1029,7 @@
     }
   });
   $("saveFrontendBtn").addEventListener("click",async()=>{
-    frontendSettings={
+    frontendSettings={...frontendSettings,
       site_name:$("feSiteName").value.trim(),site_label:$("feSiteLabel").value.trim(),
       banner_title:$("feBannerTitle").value.trim(),
       banner_quote_words:$("feQuoteWords").value.split(",").map(x=>x.trim()).filter(Boolean),
@@ -1025,7 +1049,15 @@
       contact_ph_name:$("fePhName").value.trim(),
       contact_ph_email:$("fePhEmail").value.trim(),
       contact_ph_subject:$("fePhSubject").value.trim(),
-      contact_ph_message:$("fePhMessage").value.trim()
+      contact_ph_message:$("fePhMessage").value.trim(),
+      qr_title:$("feQrTitle").value.trim(),
+      qr_intro:$("feQrIntro").value.trim(),
+      qr_preset_text:$("feQrPresetText").value.trim(),
+      qr_preset_wifi:$("feQrPresetWifi").value.trim(),
+      qr_preset_whatsapp:$("feQrPresetWhatsapp").value.trim(),
+      qr_preset_vcard:$("feQrPresetVcard").value.trim(),
+      qr_preset_geo:$("feQrPresetGeo").value.trim(),
+      qr_preset_pay:$("feQrPresetPay").value.trim()
     };
     await saveSetting("frontend_settings",frontendSettings,"frontendStatus","Frontend diperbarui. Refresh website buat lihat hasilnya.");
   });
@@ -1057,5 +1089,5 @@
   $("logoutBtn").addEventListener("click",async()=>{await client.auth.signOut();items=[];await refreshAuth();});
   refreshAuth();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a695c72e8fab6798',t:'MTc5NzE3MzM5Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a695c72e8fab6798',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

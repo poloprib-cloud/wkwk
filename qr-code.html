@@ -22,7 +22,7 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-  <title>Kallpolo | QR Code Generator Paket Lengkap</title>
+  <title>Kallpolo | Buat QR Code</title>
   <!-- Chat CS bawaan Kalpolo -->
 <style>
   :root {
@@ -533,26 +533,66 @@ body{background:#191923;display:block;min-height:auto}
   .wrapper{flex-direction:column!important;width:100%!important}
   .wrapper>*{width:100%!important;max-width:100%!important}
 </style>
-<style id="kp-qr-v2-css">
-.kpqr{background:#20202a;border-radius:15px;padding:30px;color:#fafafc;box-shadow:0 3px 8px rgba(15,15,20,.2)}
-.kpqr h3{color:#ffc107;margin:0 0 6px}.kpqr-sub{color:#8c8c8e;margin-bottom:20px}
-.kpqr-grid{display:grid;grid-template-columns:1fr 360px;gap:30px}
-.kpqr label span{display:block;color:#ffc107;font-weight:600;margin:14px 0 6px}
-.kpqr input,.kpqr select,.kpqr textarea{width:100%;background:#242430;border:1px solid rgba(255,255,255,.1);color:#fafafc;border-radius:8px;padding:11px 12px;box-sizing:border-box}
-.kpqr input[type=color]{height:46px;padding:4px}.kpqr input[type=range]{padding:0}
-.kpqr-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kpqr-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-.kpqr-templates{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.kpqr-templates button,.kpqr-mini{background:#2b2b35;color:#fafafc;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;cursor:pointer}
+<style id="kp-qr-v3-css">
+.kpqr,.kpqr *{box-sizing:border-box}
+.kpqr{background:#20202a;border-radius:15px;padding:30px;color:#fafafc;box-shadow:0 3px 8px rgba(15,15,20,.2);max-width:100%;overflow:hidden}
+.kpqr h3{color:#ffc107;margin:0 0 4px;font-size:22px;line-height:1.25}
+.kpqr-sub{color:#8c8c8e;margin:0 0 14px;font-size:14px}
+.kpqr-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.kpqr-grid>div{min-width:0}
+.kpqr label{display:block;min-width:0}
+.kpqr label span{display:block;color:#ffc107;font-weight:600;font-size:13px;margin:12px 0 5px}
+.kpqr input,.kpqr select,.kpqr textarea{width:100%;max-width:100%;background:#242430;border:1px solid rgba(255,255,255,.1);color:#fafafc;border-radius:8px;padding:11px 12px;font-size:16px;min-height:44px}
+.kpqr textarea{min-height:0}
+.kpqr input[type=color]{height:46px;padding:4px}
+.kpqr input[type=range]{padding:0;accent-color:#ffc107}
+.kpqr input[type=file]{font-size:14px}
+.kpqr-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpqr-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.kpqr-templates{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.kpqr-templates button,.kpqr-mini{background:#2b2b35;color:#fafafc;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 14px;cursor:pointer;font-size:14px;min-height:40px;white-space:nowrap}
 .kpqr-templates button:hover{color:#ffc107;border-color:#ffc107}
-.kpqr-preview-wrap{background:#242430;border-radius:15px;padding:20px;text-align:center}
-#kpqr-preview{background:#fff;border-radius:12px;padding:16px;min-height:280px;display:flex;align-items:center;justify-content:center}
-#kpqr-preview canvas,#kpqr-preview svg{max-width:100%;height:auto}
-.kpqr-empty{color:#8c8c8e}.kpqr-status{color:#8c8c8e;min-height:22px;margin:12px 0}
-.kpqr-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.kpqr-btns button,.kpqr-wide{background:#ffc107;color:#20202a;border:0;border-radius:8px;padding:12px;font-weight:700;cursor:pointer}
-.kpqr-wide{width:100%;margin-top:10px;background:#2b2b35;color:#ffc107;border:1px solid #ffc107}
-.kpqr-hist{display:flex;gap:8px;margin:8px 0}.kpqr-hist-main{flex:1;text-align:left;background:#242430;color:#fafafc;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:900px){.kpqr{padding:20px 15px}.kpqr-grid{grid-template-columns:1fr}.kpqr-row,.kpqr-row3{grid-template-columns:1fr}}
+.kpqr-preview-wrap{background:#242430;border-radius:15px;padding:18px;text-align:center;min-width:0}
+#kpqr-preview{background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:240px}
+#kpqr-preview canvas,#kpqr-preview svg{max-width:100%;height:auto!important}
+.kpqr-empty{color:#8c8c8e;margin:0}
+.kpqr-status{color:#8c8c8e;min-height:20px;margin:10px 0;font-size:14px}
+.kpqr-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.kpqr-btns button{background:#ffc107;color:#20202a;border:0;border-radius:8px;padding:12px 4px;font-weight:700;cursor:pointer;font-size:14px;min-height:46px}
+.kpqr-wide{width:100%;margin-top:8px;background:#2b2b35;color:#ffc107;border:1px solid #ffc107;border-radius:8px;padding:11px;font-weight:600;cursor:pointer;font-size:14px;min-height:44px}
+.kpqr-hist{display:flex;gap:8px;margin:8px 0}
+.kpqr-hist-main{flex:1;min-width:0;text-align:left;background:#242430;color:#fafafc;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.kpqr-hist-title{margin-top:20px!important;font-size:16px!important;text-align:left}
+#kpqr-history{text-align:left}
+/* tablet */
+@media(max-width:1100px){
+ .kpqr{padding:22px 18px}
+ .kpqr-grid{grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+ #kpqr-preview{min-height:210px}
+}
+/* HP besar / tablet kecil: satu kolom, pratinjau di atas biar unduh gampang dijangkau */
+@media(max-width:860px){
+ .kpqr-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+ .kpqr-preview-wrap{order:-1;padding:14px}
+ #kpqr-preview{min-height:0;max-width:420px;margin:0 auto}
+ #kpqr-preview canvas,#kpqr-preview svg{width:min(260px,78vw)!important}
+ .kpqr-templates{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
+ .kpqr-templates::-webkit-scrollbar{display:none}
+}
+/* HP */
+@media(max-width:560px){
+ .kpqr{padding:18px 14px;border-radius:12px}
+ .kpqr h3{font-size:19px}
+ .kpqr-sub{font-size:13px}
+ .kpqr-row3{gap:8px}
+ .kpqr-row{gap:10px}
+ .kpqr-btns button{font-size:13px;padding:12px 2px}
+ .kpqr label span{margin-top:10px}
+}
+@media(max-width:380px){
+ .kpqr-row{grid-template-columns:1fr}
+ .kpqr-btns{grid-template-columns:1fr 1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -647,7 +687,7 @@ body{background:#191923;display:block;min-height:auto}
                       <!-- title frame -->
                       <div class="art-title-frame">
                         <!-- title -->
-                        <h4>Qr Code Generator</h4>
+                        <h4>QR Code</h4>
                       </div>
                       <!-- title frame end -->
                     </div>
@@ -657,44 +697,44 @@ body{background:#191923;display:block;min-height:auto}
                 </div>
                 <!-- row end -->
 <div class="wrapper"><section class="kpqr" id="kallpolo-qr-paket-lengkap">
-<h3>QR Code Generator Paket Lengkap</h3>
-<p class="kpqr-sub">Tanpa login, gratis, semua proses di browser kamu. Data tidak dikirim ke server mana pun.</p>
+<h3 id="kpqr-title">Buat QR Code</h3>
+<p class="kpqr-sub" id="kpqr-intro">Gratis, tanpa login.</p>
 <div class="kpqr-templates">
 <button type="button" data-kpqr-template="text">Website</button><button type="button" data-kpqr-template="wifi">WiFi Toko</button>
 <button type="button" data-kpqr-template="whatsapp">WhatsApp</button><button type="button" data-kpqr-template="vcard">Kartu Nama</button>
 <button type="button" data-kpqr-template="geo">Lokasi Toko</button><button type="button" data-kpqr-template="pay">Pembayaran</button>
 </div>
 <div class="kpqr-grid"><div>
-<label><span>Jenis QR</span><select id="kpqr-type">
+<label><span>Jenis</span><select id="kpqr-type">
 <option value="text">Teks / URL</option><option value="wifi">WiFi</option><option value="whatsapp">WhatsApp</option>
 <option value="email">Email</option><option value="phone">Telepon</option><option value="sms">SMS</option>
-<option value="vcard">Kontak vCard</option><option value="geo">Lokasi / Maps</option><option value="pay">Pembayaran / Teks Bebas</option>
+<option value="vcard">Kontak vCard</option><option value="geo">Lokasi / Maps</option><option value="pay">Pembayaran</option>
 </select></label>
 <div id="kpqr-fields"></div>
 <div class="kpqr-row3">
-<label><span>Warna QR</span><input type="color" id="kpqr-fg" value="#20202a"></label>
-<label><span>Warna Latar</span><input type="color" id="kpqr-bg" value="#ffffff"></label>
-<label><span>Warna Sudut</span><input type="color" id="kpqr-corner" value="#20202a"></label>
+<label><span>Warna</span><input type="color" id="kpqr-fg" value="#20202a"></label>
+<label><span>Latar</span><input type="color" id="kpqr-bg" value="#ffffff"></label>
+<label><span>Sudut</span><input type="color" id="kpqr-corner" value="#20202a"></label>
 </div>
 <div class="kpqr-row">
 <label><span>Ukuran <b id="kpqr-size-label">800 x 800</b></span><input type="range" id="kpqr-size" min="256" max="2048" step="64" value="800"></label>
 <label><span>Margin</span><input type="range" id="kpqr-margin" min="0" max="60" step="2" value="16"></label>
 </div>
 <div class="kpqr-row">
-<label><span>Koreksi Error</span><select id="kpqr-ecc"><option value="L">L - Rendah</option><option value="M">M - Sedang</option><option value="Q">Q - Tinggi</option><option value="H" selected>H - Tertinggi (aman pakai logo)</option></select></label>
-<label><span>Gaya Titik</span><select id="kpqr-dots"><option value="square">Kotak</option><option value="dots">Bulat</option><option value="rounded">Rounded</option><option value="extra-rounded">Extra Rounded</option><option value="classy">Classy</option><option value="classy-rounded">Classy Rounded</option></select></label>
+<label><span>Koreksi</span><select id="kpqr-ecc"><option value="L">L</option><option value="M">M</option><option value="Q">Q</option><option value="H" selected>H (logo)</option></select></label>
+<label><span>Titik</span><select id="kpqr-dots"><option value="square">Kotak</option><option value="dots">Bulat</option><option value="rounded">Rounded</option><option value="extra-rounded">Sangat Bulat</option><option value="classy">Classy</option><option value="classy-rounded">Classy Bulat</option></select></label>
 </div>
 <div class="kpqr-row">
 <label><span>Sudut Luar</span><select id="kpqr-csq"><option value="square">Kotak</option><option value="dots">Bulat</option><option value="extra-rounded">Extra Rounded</option></select></label>
 <label><span>Sudut Dalam</span><select id="kpqr-cdot"><option value="square">Kotak</option><option value="dot">Bulat</option></select></label>
 </div>
-<label><span>Logo Tengah (opsional)</span><input type="file" id="kpqr-logo" accept="image/*"></label>
+<label><span>Logo (opsional)</span><input type="file" id="kpqr-logo" accept="image/*"></label>
 <p class="kpqr-status"><span id="kpqr-logo-name">Tanpa logo</span> <button type="button" class="kpqr-mini" id="kpqr-logo-clear">Hapus logo</button></p>
-<label><span>Isi QR (hasil akhir)</span><textarea id="kpqr-data" rows="3" readonly></textarea></label>
+<label><span>Isi QR</span><textarea id="kpqr-data" rows="3" readonly></textarea></label>
 </div>
 <div class="kpqr-preview-wrap">
 <div id="kpqr-preview"></div>
-<p class="kpqr-status" id="kpqr-status">Pratinjau langsung.</p>
+<p class="kpqr-status" id="kpqr-status"></p>
 <div class="kpqr-btns">
 <button type="button" id="kpqr-dl-png">Unduh PNG</button>
 <button type="button" id="kpqr-dl-jpg">Unduh JPG</button>
@@ -702,8 +742,8 @@ body{background:#191923;display:block;min-height:auto}
 </div>
 <button type="button" class="kpqr-wide" id="kpqr-copy-img">Salin Gambar</button>
 <button type="button" class="kpqr-wide" id="kpqr-copy-text">Salin Teks</button>
-<button type="button" class="kpqr-wide" id="kpqr-save">Simpan ke Riwayat</button>
-<h3 style="margin-top:24px">Riwayat QR</h3>
+<button type="button" class="kpqr-wide" id="kpqr-save">Simpan</button>
+<h3 class="kpqr-hist-title">Riwayat</h3>
 <div id="kpqr-history"></div>
 </div></div></section></div>
               <div class="container-fluid">
@@ -5679,10 +5719,10 @@ body{background:#191923;display:block;min-height:auto}
   })().default;
 });
   </script>
-  <script src="js/kallpolo-qr-v2.js"></script>
+  <script src="js/kallpolo-qr-v3.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
 <script src="js/kalpolo-live2d.js"></script>
 <script src="js/kalpolo-chat-v3.js"></script>
-<script src="js/kalpolo-site-settings-v10.js"></script>
+<script src="js/kalpolo-site-settings-v11.js"></script>
 </body>
 </html>
