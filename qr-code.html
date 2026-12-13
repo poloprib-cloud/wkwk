@@ -533,7 +533,7 @@ body{background:#191923;display:block;min-height:auto}
   .wrapper{flex-direction:column!important;width:100%!important}
   .wrapper>*{width:100%!important;max-width:100%!important}
 </style>
-<style id="kp-qr-v3-css">
+<style id="kp-qr-v4-css">
 .kpqr,.kpqr *{box-sizing:border-box}
 .kpqr{background:#20202a;border-radius:15px;padding:30px;color:#fafafc;box-shadow:0 3px 8px rgba(15,15,20,.2);max-width:100%;overflow:hidden}
 .kpqr h3{color:#ffc107;margin:0 0 4px;font-size:22px;line-height:1.25}
@@ -552,6 +552,11 @@ body{background:#191923;display:block;min-height:auto}
 .kpqr-templates{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .kpqr-templates button,.kpqr-mini{background:#2b2b35;color:#fafafc;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 14px;cursor:pointer;font-size:14px;min-height:40px;white-space:nowrap}
 .kpqr-templates button:hover{color:#ffc107;border-color:#ffc107}
+.kpqr-type-label{display:block;color:#ffc107;font-weight:600;font-size:13px;margin:14px 0 6px}
+.kpqr-types{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;max-width:100%}
+.kpqr-types button{flex:0 0 auto;background:#242430;color:#fafafc;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:10px 16px;cursor:pointer;font-size:14px;font-weight:600;min-height:44px;white-space:nowrap;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
+.kpqr-types button:hover{color:#ffc107;border-color:#ffc107}
+.kpqr-types button.kpqr-active{background:#ffc107;color:#20202a;border-color:#ffc107}
 .kpqr-preview-wrap{background:#242430;border-radius:15px;padding:18px;text-align:center;min-width:0}
 #kpqr-preview{background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:240px}
 #kpqr-preview canvas,#kpqr-preview svg{max-width:100%;height:auto!important}
@@ -569,15 +574,16 @@ body{background:#191923;display:block;min-height:auto}
  .kpqr{padding:22px 18px}
  .kpqr-grid{grid-template-columns:minmax(0,1fr) 300px;gap:20px}
  #kpqr-preview{min-height:210px}
+ .kpqr-types,.kpqr-templates{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:2px 2px 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .kpqr-types::-webkit-scrollbar,.kpqr-templates::-webkit-scrollbar{display:none}
+ .kpqr-templates button{scroll-snap-align:start}
 }
 /* HP besar / tablet kecil: satu kolom, pratinjau di atas biar unduh gampang dijangkau */
 @media(max-width:860px){
  .kpqr-grid{grid-template-columns:minmax(0,1fr);gap:18px}
  .kpqr-preview-wrap{order:-1;padding:14px}
- #kpqr-preview{min-height:0;max-width:420px;margin:0 auto}
+ #kpqr-preview{min-height:0;width:min(340px,100%);max-width:340px;margin:0 auto}
  #kpqr-preview canvas,#kpqr-preview svg{width:min(260px,78vw)!important}
- .kpqr-templates{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
- .kpqr-templates::-webkit-scrollbar{display:none}
 }
 /* HP */
 @media(max-width:560px){
@@ -585,13 +591,16 @@ body{background:#191923;display:block;min-height:auto}
  .kpqr h3{font-size:19px}
  .kpqr-sub{font-size:13px}
  .kpqr-row3{gap:8px}
- .kpqr-row{gap:10px}
+ .kpqr-row{grid-template-columns:1fr;gap:2px}
  .kpqr-btns button{font-size:13px;padding:12px 2px}
  .kpqr label span{margin-top:10px}
+ .kpqr-types button,.kpqr-templates button{font-size:13px;padding:9px 14px}
 }
 @media(max-width:380px){
- .kpqr-row{grid-template-columns:1fr}
- .kpqr-btns{grid-template-columns:1fr 1fr 1fr}
+ .kpqr{padding:16px 12px}
+ .kpqr-btns button{font-size:12px}
+ .kpqr-row3{gap:6px}
+ .kpqr-preview-wrap{padding:12px}
 }
 </style>
 </head>
@@ -704,12 +713,11 @@ body{background:#191923;display:block;min-height:auto}
 <button type="button" data-kpqr-template="whatsapp">WhatsApp</button><button type="button" data-kpqr-template="vcard">Kartu Nama</button>
 <button type="button" data-kpqr-template="geo">Lokasi Toko</button><button type="button" data-kpqr-template="pay">Pembayaran</button>
 </div>
+<span class="kpqr-type-label">Jenis QR</span>
+<div class="kpqr-types" id="kpqr-types" role="tablist" aria-label="Jenis QR">
+<button type="button" data-kpqr-type="text" class="kpqr-active">Teks / URL</button><button type="button" data-kpqr-type="wifi">WiFi</button><button type="button" data-kpqr-type="whatsapp">WhatsApp</button><button type="button" data-kpqr-type="email">Email</button><button type="button" data-kpqr-type="phone">Telepon</button><button type="button" data-kpqr-type="sms">SMS</button><button type="button" data-kpqr-type="vcard">vCard</button><button type="button" data-kpqr-type="geo">Lokasi</button><button type="button" data-kpqr-type="pay">Pembayaran</button>
+</div>
 <div class="kpqr-grid"><div>
-<label><span>Jenis</span><select id="kpqr-type">
-<option value="text">Teks / URL</option><option value="wifi">WiFi</option><option value="whatsapp">WhatsApp</option>
-<option value="email">Email</option><option value="phone">Telepon</option><option value="sms">SMS</option>
-<option value="vcard">Kontak vCard</option><option value="geo">Lokasi / Maps</option><option value="pay">Pembayaran</option>
-</select></label>
 <div id="kpqr-fields"></div>
 <div class="kpqr-row3">
 <label><span>Warna</span><input type="color" id="kpqr-fg" value="#20202a"></label>
@@ -5719,7 +5727,7 @@ body{background:#191923;display:block;min-height:auto}
   })().default;
 });
   </script>
-  <script src="js/kallpolo-qr-v3.js"></script>
+  <script src="js/kallpolo-qr-v4.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
 <script src="js/kalpolo-live2d.js"></script>
 <script src="js/kalpolo-chat-v3.js"></script>
