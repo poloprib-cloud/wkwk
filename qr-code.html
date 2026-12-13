@@ -22,7 +22,7 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-  <title>Kallpolo | QrCode</title>
+  <title>Kallpolo | QR Code Generator Paket Lengkap</title>
   <!-- Chat CS bawaan Kalpolo -->
 <style>
   :root {
@@ -533,6 +533,27 @@ body{background:#191923;display:block;min-height:auto}
   .wrapper{flex-direction:column!important;width:100%!important}
   .wrapper>*{width:100%!important;max-width:100%!important}
 </style>
+<style id="kp-qr-v2-css">
+.kpqr{background:#20202a;border-radius:15px;padding:30px;color:#fafafc;box-shadow:0 3px 8px rgba(15,15,20,.2)}
+.kpqr h3{color:#ffc107;margin:0 0 6px}.kpqr-sub{color:#8c8c8e;margin-bottom:20px}
+.kpqr-grid{display:grid;grid-template-columns:1fr 360px;gap:30px}
+.kpqr label span{display:block;color:#ffc107;font-weight:600;margin:14px 0 6px}
+.kpqr input,.kpqr select,.kpqr textarea{width:100%;background:#242430;border:1px solid rgba(255,255,255,.1);color:#fafafc;border-radius:8px;padding:11px 12px;box-sizing:border-box}
+.kpqr input[type=color]{height:46px;padding:4px}.kpqr input[type=range]{padding:0}
+.kpqr-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kpqr-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.kpqr-templates{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kpqr-templates button,.kpqr-mini{background:#2b2b35;color:#fafafc;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;cursor:pointer}
+.kpqr-templates button:hover{color:#ffc107;border-color:#ffc107}
+.kpqr-preview-wrap{background:#242430;border-radius:15px;padding:20px;text-align:center}
+#kpqr-preview{background:#fff;border-radius:12px;padding:16px;min-height:280px;display:flex;align-items:center;justify-content:center}
+#kpqr-preview canvas,#kpqr-preview svg{max-width:100%;height:auto}
+.kpqr-empty{color:#8c8c8e}.kpqr-status{color:#8c8c8e;min-height:22px;margin:12px 0}
+.kpqr-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.kpqr-btns button,.kpqr-wide{background:#ffc107;color:#20202a;border:0;border-radius:8px;padding:12px;font-weight:700;cursor:pointer}
+.kpqr-wide{width:100%;margin-top:10px;background:#2b2b35;color:#ffc107;border:1px solid #ffc107}
+.kpqr-hist{display:flex;gap:8px;margin:8px 0}.kpqr-hist-main{flex:1;text-align:left;background:#242430;color:#fafafc;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:900px){.kpqr{padding:20px 15px}.kpqr-grid{grid-template-columns:1fr}.kpqr-row,.kpqr-row3{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <!-- app -->
@@ -635,203 +656,56 @@ body{background:#191923;display:block;min-height:auto}
                   <!-- col end -->
                 </div>
                 <!-- row end -->
-<div class="wrapper">
-      <div class="container active" id="generator-container">
-        <div class="left">
-          <form action="#">
-            <div class="text">
-              <label for="text">
-                <i class="fa-solid fa-keyboard"></i>
-                Masukkan Teks atau Url anda
-              </label>
-              <input
-                type="text"
-                id="text"
-                placeholder="contoh (www.google.com) "
-              />
-            </div>
-            <div class="color">
-              <label>
-                <i class="fa-solid fa-paintbrush"></i>
-                color
-              </label>
-              <div class="colors-wrapper">
-                <div class="foreground">
-                  <span class="heading">foreground</span>
-                  <div class="custom-picker">
-                    <span></span>
-                    <input type="text" disabled value="#5a4ca1" />
-                    <input
-                      class="color-picker"
-                      type="color"
-                      id="fg-color"
-                      value="#5a4ca1"
-                    />
-                  </div>
-                </div>
-                <div class="background">
-                  <span class="heading">background</span>
-                  <div class="custom-picker">
-                    <span></span>
-                    <input type="text" disabled value="#ffffff" />
-                    <input
-                      class="color-picker"
-                      type="color"
-                      id="bg-color"
-                      value="#ffffff"
-                    />
-                  </div>
-                </div>
-                <div class="corner">
-                  <span class="heading">corner</span>
-                  <div class="custom-picker">
-                    <span></span>
-                    <input type="text" disabled value="#000000" />
-                    <input
-                      class="color-picker"
-                      type="color"
-                      id="corner-color"
-                      value="#000000"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="type">
-              <label>
-                <i class="fa-solid fa-qrcode"></i>
-                style
-              </label>
-              <div class="types-wrapper">
-                <div class="dots">
-                  <span class="heading">dots</span>
-                  <div class="custom-dropdown">
-                    <span class="selected" id="dots-style">square</span>
-                    <i class="fa-solid fa-chevron-down"></i>
-                    <div class="options">
-                      <span class="option">dots</span>
-                      <span class="option active">square</span>
-                      <span class="option">rounded</span>
-                      <span class="option">extra-rounded</span>
-                      <span class="option">classy</span>
-                      <span class="option">classy-rounded</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="corner-squares">
-                  <span class="heading">corners squares</span>
-                  <div class="custom-dropdown">
-                    <span class="selected" id="corner-squares-style"
-                      >square</span
-                    >
-                    <i class="fa-solid fa-chevron-down"></i>
-                    <div class="options">
-                      <span class="option">dots</span>
-                      <span class="option active">square</span>
-                      <span class="option">extra-rounded</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="corner-dots">
-                  <span class="heading">corners dots</span>
-                  <div class="custom-dropdown">
-                    <span class="selected" id="corner-dots-style">square</span>
-                    <i class="fa-solid fa-chevron-down"></i>
-                    <div class="options">
-                      <span class="option">dots</span>
-                      <span class="option active">square</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="logo">
-              <label>
-                <i class="fa-solid fa-image"></i>
-                Logo
-              </label>
-              <div class="logos">
-                <label class="logo">
-                  <input type="radio" name="logo" value="yt" checked />
-                  <img src="img/qr/youtube.png" alt="" id="yt" />
-                </label>
-                <label class="logo">
-                  <input type="radio" name="logo" value="fb"  />
-                  <img src="img/qr/facebook.png" alt="" id="fb" />
-                </label>
-                <label class="logo">
-                  <input type="radio" name="logo" value="tw" />
-                  <img src="img/qr/twitter.png" alt="" id="tw" />
-                </label>
-                <label class="logo">
-                  <input type="radio" name="logo" value="db" />
-                  <img src="img/qr/dribble.png" alt="" id="db" />
-                </label>
-                <label class="logo">
-                  <input type="radio" name="logo" value="li" />
-                  <img src="img/qr/linkedin.png" alt="" id="li" />
-                </label>
-                <label class="logo">
-                  <input type="radio" name="logo" value="ct" />
-                  <div class="upload-img">
-                    <i class="fa-solid fa-upload"></i>
-                    <input type="file" id="upload-img-input" />
-                    <img alt="" id="ct" />
-                  </div>
-                </label>
-              </div>
-            </div>
-            <div class="size">
-              <label>
-                <i class="fa-solid fa-expand"></i>
-                size
-              </label>
-              <div class="custom-slider">
-                <p class="left-text">low</p>
-                <div class="slider">
-                  <span>500 x 500</span>
-                  <input
-                    type="range"
-                    min="100"
-                    max="2000"
-                    value="500"
-                    id="size"
-                  />
-                </div>
-                <p class="right-text">high</p>
-              </div>
-            </div>
-          </form>
-        </div>
-        <div class="right">
-          <button class="generate-btn">generate qr code</button>
-          <div class="qr-code">
-            <div class="qr-code-img"></div>
-          </div>
-          <div class="download">
-            <p>download ke</p>
-            <div class="download-btns">
-              <button class="download-btn" id="download-png">
-                <i class="fa-solid fa-download"></i>
-                png
-              </button>
-              <button class="download-btn" id="download-jpg">
-                <i class="fa-solid fa-download"></i>
-                jpg
-              </button>
-              <button class="download-btn" id="download-svg">
-                <i class="fa-solid fa-download"></i>
-                svg
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-              </div>
-              <!-- container end -->
-              <!-- container -->
+<div class="wrapper"><section class="kpqr" id="kallpolo-qr-paket-lengkap">
+<h3>QR Code Generator Paket Lengkap</h3>
+<p class="kpqr-sub">Tanpa login, gratis, semua proses di browser kamu. Data tidak dikirim ke server mana pun.</p>
+<div class="kpqr-templates">
+<button type="button" data-kpqr-template="text">Website</button><button type="button" data-kpqr-template="wifi">WiFi Toko</button>
+<button type="button" data-kpqr-template="whatsapp">WhatsApp</button><button type="button" data-kpqr-template="vcard">Kartu Nama</button>
+<button type="button" data-kpqr-template="geo">Lokasi Toko</button><button type="button" data-kpqr-template="pay">Pembayaran</button>
+</div>
+<div class="kpqr-grid"><div>
+<label><span>Jenis QR</span><select id="kpqr-type">
+<option value="text">Teks / URL</option><option value="wifi">WiFi</option><option value="whatsapp">WhatsApp</option>
+<option value="email">Email</option><option value="phone">Telepon</option><option value="sms">SMS</option>
+<option value="vcard">Kontak vCard</option><option value="geo">Lokasi / Maps</option><option value="pay">Pembayaran / Teks Bebas</option>
+</select></label>
+<div id="kpqr-fields"></div>
+<div class="kpqr-row3">
+<label><span>Warna QR</span><input type="color" id="kpqr-fg" value="#20202a"></label>
+<label><span>Warna Latar</span><input type="color" id="kpqr-bg" value="#ffffff"></label>
+<label><span>Warna Sudut</span><input type="color" id="kpqr-corner" value="#20202a"></label>
+</div>
+<div class="kpqr-row">
+<label><span>Ukuran <b id="kpqr-size-label">800 x 800</b></span><input type="range" id="kpqr-size" min="256" max="2048" step="64" value="800"></label>
+<label><span>Margin</span><input type="range" id="kpqr-margin" min="0" max="60" step="2" value="16"></label>
+</div>
+<div class="kpqr-row">
+<label><span>Koreksi Error</span><select id="kpqr-ecc"><option value="L">L - Rendah</option><option value="M">M - Sedang</option><option value="Q">Q - Tinggi</option><option value="H" selected>H - Tertinggi (aman pakai logo)</option></select></label>
+<label><span>Gaya Titik</span><select id="kpqr-dots"><option value="square">Kotak</option><option value="dots">Bulat</option><option value="rounded">Rounded</option><option value="extra-rounded">Extra Rounded</option><option value="classy">Classy</option><option value="classy-rounded">Classy Rounded</option></select></label>
+</div>
+<div class="kpqr-row">
+<label><span>Sudut Luar</span><select id="kpqr-csq"><option value="square">Kotak</option><option value="dots">Bulat</option><option value="extra-rounded">Extra Rounded</option></select></label>
+<label><span>Sudut Dalam</span><select id="kpqr-cdot"><option value="square">Kotak</option><option value="dot">Bulat</option></select></label>
+</div>
+<label><span>Logo Tengah (opsional)</span><input type="file" id="kpqr-logo" accept="image/*"></label>
+<p class="kpqr-status"><span id="kpqr-logo-name">Tanpa logo</span> <button type="button" class="kpqr-mini" id="kpqr-logo-clear">Hapus logo</button></p>
+<label><span>Isi QR (hasil akhir)</span><textarea id="kpqr-data" rows="3" readonly></textarea></label>
+</div>
+<div class="kpqr-preview-wrap">
+<div id="kpqr-preview"></div>
+<p class="kpqr-status" id="kpqr-status">Pratinjau langsung.</p>
+<div class="kpqr-btns">
+<button type="button" id="kpqr-dl-png">Unduh PNG</button>
+<button type="button" id="kpqr-dl-jpg">Unduh JPG</button>
+<button type="button" id="kpqr-dl-svg">Unduh SVG</button>
+</div>
+<button type="button" class="kpqr-wide" id="kpqr-copy-img">Salin Gambar</button>
+<button type="button" class="kpqr-wide" id="kpqr-copy-text">Salin Teks</button>
+<button type="button" class="kpqr-wide" id="kpqr-save">Simpan ke Riwayat</button>
+<h3 style="margin-top:24px">Riwayat QR</h3>
+<div id="kpqr-history"></div>
+</div></div></section></div>
               <div class="container-fluid">
                 <!-- footer -->
                 <footer>
@@ -5805,320 +5679,8 @@ body{background:#191923;display:block;min-height:auto}
   })().default;
 });
   </script>
-  <script>
-const navitems = document.querySelectorAll("zz div");
-const containers = document.querySelectorAll(".container");
-
-navitems.forEach((item) => {
-  item.addEventListener("click", () => {
-    navitems.forEach((item) => {
-      item.classList.remove("active");
-    });
-    item.classList.add("active");
-    containers.forEach((container) => {
-      container.classList.remove("active");
-    });
-    document.querySelector(`#${item.id}-container`).classList.add("active");
-  });
-});
-
-const customPicker = document.querySelectorAll(".custom-picker");
-const colorPicker = document.querySelectorAll(".color-picker");
-
-customPicker.forEach((item) => {
-  item.addEventListener("click", () => {
-    item.querySelector(".color-picker").click();
-  });
-});
-
-colorPicker.forEach((item) => {
-  item.addEventListener("change", (e) => {
-    color = e.target.value;
-    span = item.parentElement.querySelector("span");
-    input = item.parentElement.querySelector("input[type=text]");
-    span.style.backgroundColor = color;
-    input.value = color;
-  });
-});
-
-const uploadElem = document.querySelector(".upload-img");
-const uploadImgInput = document.querySelector("#upload-img-input");
-
-uploadElem.addEventListener("click", () => {
-  uploadImgInput.click();
-});
-
-uploadImgInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  const reader = new FileReader();
-  reader.readAsDataURL(file);
-  reader.onload = () => {
-    img = uploadImgInput.nextSibling.nextSibling;
-    img.src = reader.result;
-    generateQRCode();
-  };
-});
-
-const range = document.querySelector(".custom-slider input"),
-  tooltip = document.querySelector(".custom-slider span"),
-  setValue = () => {
-    const newValue = Number(
-        ((range.value - range.min) * 100) / (range.max - range.min)
-      ),
-      newPosition = 16 - newValue * 0.32;
-    tooltip.innerHTML = range.value + " x " + range.value;
-    tooltip.style.left = `calc(${newValue}% + (${newPosition}px))`;
-  };
-
-document.addEventListener("DOMContentLoaded", setValue);
-range.addEventListener("input", setValue);
-
-const customDropdown = document.querySelectorAll(".custom-dropdown");
-
-//add event listeners on all option inside customdropdown
-customDropdown.forEach((item) => {
-  options = item.querySelectorAll(".option");
-  options.forEach((option) => {
-    option.addEventListener("click", () => {
-      allOptions = option.parentElement.querySelectorAll(".option");
-      allOptions.forEach((item) => {
-        item.classList.remove("active");
-      });
-      option.classList.add("active");
-      item.querySelector(".selected").innerHTML = option.innerHTML;
-      generateQRCode();
-    });
-  });
-});
-
-const generateBtn = document.querySelector(".generate-btn");
-const container = document.querySelector(".qr-code-img");
-
-const width = document.getElementById("size"),
-  height = document.getElementById("size"),
-  data = document.getElementById("text"),
-  forgroundColor = document.getElementById("fg-color"),
-  backgroundColor = document.getElementById("bg-color"),
-  cornerColor = document.getElementById("corner-color"),
-  imageRadios = document.querySelectorAll('input[name="logo"]'),
-  dotsStyle = document.getElementById("dots-style"),
-  cornerSquaresStyle = document.getElementById("corner-squares-style"),
-  cornerDotsStyle = document.getElementById("corner-dots-style");
-
-width.addEventListener("change", generateQRCode);
-height.addEventListener("change", generateQRCode);
-data.addEventListener("input", generateQRCode);
-forgroundColor.addEventListener("change", generateQRCode);
-backgroundColor.addEventListener("change", generateQRCode);
-cornerColor.addEventListener("change", generateQRCode);
-generateBtn.addEventListener("click", generateQRCode);
-imageRadios.forEach((radio) => {
-  radio.addEventListener("change", generateQRCode);
-});
-
-function generateQRCode() {
-  let imageRadio = document.querySelector('input[name="logo"]:checked');
-  let image = document.getElementById(imageRadio.value);
-  qrCode = new QRCodeStyling({
-    width: width.value,
-    height: height.value,
-    type: "canvas",
-    data: data.value,
-    image: image.src,
-    imageOptions: {
-      saveAsBlob: true,
-      crossOrigin: "anonymous",
-      margin: 15,
-    },
-    dotsOptions: {
-      color: forgroundColor.value,
-      type: dotsStyle.innerHTML,
-    },
-    backgroundOptions: {
-      color: backgroundColor.value,
-    },
-    cornersSquareOptions: {
-      color: cornerColor.value,
-      type: cornerSquaresStyle.innerHTML,
-    },
-    cornersDotOptions: {
-      color: cornerColor.value,
-      type: cornerDotsStyle.innerHTML,
-    },
-  });
-  container.innerHTML = "";
-  qrCode.append(container);
-}
-
-generateQRCode();
-
-const downloadPng = document.getElementById("download-png"),
-  downloadJpg = document.getElementById("download-jpg"),
-  downloadSvg = document.getElementById("download-svg");
-
-let name;
-
-downloadPng.addEventListener("click", () => {
-  qrCode.download({
-    name: "kallpolo-" + Date.now(),
-    extension: "png",
-  });
-});
-
-downloadJpg.addEventListener("click", () => {
-  qrCode.download({
-    name: "kallpolo-" + Date.now(),
-    extension: "jpg",
-  });
-});
-
-downloadSvg.addEventListener("click", () => {
-  qrCode.download({
-    name: "kallpolo-" + Date.now(),
-    extension: "svg",
-  });
-});
-
-const dropzone = document.querySelector(".dropzone");
-const dropzoneInput = document.querySelector("#file");
-const dropzoneText = document.querySelector(".dropzone .text");
-
-const handleDrop = (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  const file = e.dataTransfer.files[0];
-  dropzoneInput.files = e.dataTransfer.files;
-  if (dropzoneInput.files.length) {
-    if (!file) return;
-    if (!checkFile(file)) {
-      return;
-    }
-    let formData = new FormData();
-    formData.append("file", file);
-    fetchRequest(file, formData);
-  }
-};
-
-const handleDragOver = (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  dropzone.classList.add("highlight");
-};
-
-const handleDragLeave = (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  dropzone.classList.remove("highlight");
-};
-
-dropzone.addEventListener("dragover", handleDragOver);
-dropzone.addEventListener("dragleave", handleDragLeave);
-dropzone.addEventListener("drop", handleDrop);
-
-dropzoneInput.addEventListener("change", (e) => {
-  if (dropzoneInput.files.length) {
-    let file = e.target.files[0];
-    if (!file) return;
-    if (!checkFile(file)) {
-      return;
-    }
-    let formData = new FormData();
-    formData.append("file", file);
-    fetchRequest(file, formData);
-  }
-});
-
-function updateThumbnail(img) {
-  let reader = new FileReader();
-  reader.readAsDataURL(img);
-  reader.onload = () => {
-    content = dropzone.querySelector(".content");
-    img = dropzone.querySelector("img");
-    img.src = reader.result;
-    img.classList.add("show");
-    content.classList.remove("show");
-  };
-}
-
-//function reset
-function reset() {
-  content = dropzone.querySelector(".content");
-  img = dropzone.querySelector("img");
-  img.src = "";
-  img.classList.remove("show");
-  content.classList.add("show");
-  resultTextarea.innerText = "";
-}
-
-function checkFile(file) {
-  const validTypes = ["image/jpeg", "image/jpg", "image/png"];
-  if (validTypes.indexOf(file.type) === -1) {
-    dropzone.querySelector(".text").innerHTML =
-      "Please select an image file (jpg or png)";
-    return false;
-  }
-  return true;
-}
-
-const resultTextarea = document.getElementById("result");
-const copyBtn = document.getElementById("copy");
-const openBtn = document.getElementById("open");
-
-copyBtn.addEventListener("click", () => {
-  text = resultTextarea.textContent;
-  navigator.clipboard.writeText(text);
-});
-
-openBtn.addEventListener("click", () => {
-  text = resultTextarea.textContent;
-  window.open(text, "_blank");
-});
-
-function fetchRequest(file, formData) {
-  dropzoneText.innerText = "Scanning QR Code...";
-  fetch("http://api.qrserver.com/v1/read-qr-code/", {
-    method: "POST",
-    body: formData,
-  })
-    .then((res) => res.json())
-    .then((result) => {
-      result = result[0].symbol[0].data;
-      dropzoneText.innerText = result
-        ? "Upload QR Code to Scan"
-        : "Couldn't scan QR Code";
-      if (!result) {
-        reset();
-        return;
-      }
-      resultTextarea.innerText = result;
-      document.querySelector("#result-btns").classList.add("active");
-      if (!isValidUrl(result)) {
-        openBtn.style.display = "none";
-      } else {
-        openBtn.style.display = "block";
-      }
-      updateThumbnail(file);
-    })
-    .catch(() => {
-      reset();
-      dropzoneText.innerText = "Couldn't scan QR Code";
-    });
-}
-
-function isValidUrl(urlString) {
-  var urlPattern = new RegExp(
-    "^(https?:\\/\\/)?" + // validate protocol
-      "((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|" + // validate domain name
-      "((\\d{1,3}\\.){3}\\d{1,3}))" + // validate OR ip (v4) address
-      "(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*" + // validate port and path
-      "(\\?[;&a-z\\d%_.~+=-]*)?" + // validate query string
-      "(\\#[-a-z\\d_]*)?$",
-    "i"
-  ); // validate fragment locator
-  return !!urlPattern.test(urlString);
-}
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
+  <script src="js/kallpolo-qr-v2.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
 <script src="js/kalpolo-live2d.js"></script>
 <script src="js/kalpolo-chat-v3.js"></script>
 <script src="js/kalpolo-site-settings-v10.js"></script>
