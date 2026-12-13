@@ -603,6 +603,33 @@ body{background:#191923;display:block;min-height:auto}
  .kpqr-preview-wrap{padding:12px}
 }
 </style>
+<style id="kp-qr-v5-css">
+/* Perbaikan HP asli: CSS lama membuat body flex + .art-app 100vw, item flex
+   tidak menyusut di bawah min-content sehingga halaman melebar, ter-center,
+   kiri terpotong dan strip menu kanan terlihat. Kunci semuanya di halaman ini. */
+html,body{overflow-x:clip!important;max-width:100%!important}
+body{display:block!important}
+.art-app{width:100%!important;max-width:100vw!important;overflow-x:clip!important}
+.art-app-wrapper{max-width:100%!important;overflow-x:clip!important}
+.art-app-container{max-width:100%!important}
+.art-content{width:100%!important;max-width:100%!important;min-width:0!important}
+#swup,#scrollbar,.container-fluid,.row,.wrapper{min-width:0!important;max-width:100%!important}
+.kpqr{width:100%!important;max-width:100%!important}
+.kpqr-types,.kpqr-templates{max-width:100%!important}
+img,canvas,svg{max-width:100%}
+@media(max-width:920px){
+ .art-menu-bar{right:-230px!important}
+ .art-menu-bar.art-active{transform:translateX(-230px)!important}
+ .art-info-bar{left:-290px!important}
+ .art-info-bar.art-active{transform:translateX(290px)!important}
+ .art-content.art-active{transform:none!important}
+ #kpqr-preview{width:min(300px,100%)!important;max-width:300px!important;margin:0 auto!important}
+ #kpqr-preview canvas,#kpqr-preview svg{width:min(230px,68vw)!important;height:auto!important}
+ #live2d-widget{max-width:92px!important;max-height:138px!important;pointer-events:none!important}
+ #live2d-widget canvas{max-width:92px!important;max-height:138px!important}
+ #waifu-v18-container{left:6px!important;bottom:6px!important}
+}
+</style>
 </head>
 <body>
   <!-- app -->
@@ -5727,7 +5754,7 @@ body{background:#191923;display:block;min-height:auto}
   })().default;
 });
   </script>
-  <script src="js/kallpolo-qr-v4.js"></script>
+  <script src="js/kallpolo-qr-v5.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script>
 <script src="js/kalpolo-live2d.js"></script>
 <script src="js/kalpolo-chat-v3.js"></script>
